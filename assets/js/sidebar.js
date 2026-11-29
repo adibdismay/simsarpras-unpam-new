@@ -67,7 +67,14 @@
       return;
     }
     // Close sidebar on mobile after clicking a link
-    if (mobile.matches) setMenu(false);
+    if (mobile.matches) {
+        setMenu(false);
+        // Navigasi ke halaman yang dipilih (hanya mobile)
+        const href = link.getAttribute("href");
+        if (href && href.startsWith("http") === false && !href.startsWith("#")) {
+            window.location.href = href;
+        }
+    }
     // Handle dashboard hash navigation
     if (link.getAttribute("href") === "#dashboard") {
       event.preventDefault();
