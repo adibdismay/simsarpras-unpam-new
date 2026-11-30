@@ -10,10 +10,6 @@
   <script src="assets/js/auth.js"></script>
   <script src="assets/js/rbac.js"></script>
   <script>Auth.protectPage();</script>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500;600&amp;display=swap" rel="stylesheet">
-  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet">
   <script src="https://cdn.tailwindcss.com"></script>
   <script>
     tailwind.config = {
@@ -70,6 +66,7 @@
     *, *::before, *::after { box-sizing: border-box; }
     :focus-visible { outline: 2px solid #2563eb; outline-offset: 3px; }
     .material-symbols-outlined { flex-shrink: 0; font-size: 20px; line-height: 1; vertical-align: middle; }
+    svg.material-symbols-outlined { display: inline-block; width: 1em; height: 1em; }
     ::-webkit-scrollbar { width: 8px; height: 8px; }
     ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 8px; }
     .skip-link { position: fixed; top: -100px; left: 16px; z-index: 200; padding: 12px 16px; background: #fff; color: #2563eb; border-radius: 8px; }
@@ -237,6 +234,8 @@
 .header-actions .theme-toggle { display: none; }
     }
     @media (max-width: 767px) {
+      .header-search { display: none; }
+      .header-actions { margin-left: auto; }
       .content-canvas { padding: 16px; gap: 20px; }
       .panel { padding: 20px; }
       .gallery-grid { grid-template-columns: minmax(0, 1fr); }
@@ -316,67 +315,135 @@
   <div id="app-shell">
     <header id="app-header">
       <div class="header-row">
-        <button id="menu-open" type="button" aria-label="Buka menu navigasi" aria-controls="app-sidebar" aria-expanded="false" title="Buka menu navigasi"><svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h11"></path></svg><span class="material-symbols-outlined" aria-hidden="true">menu</span></button>
+        <button id="menu-open" type="button" aria-label="Buka menu navigasi" aria-controls="app-sidebar" aria-expanded="false" title="Buka menu navigasi"><svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h11"></path></svg></button>
         <div class="header-breadcrumb flex items-center gap-4">
           <nav class="flex items-center gap-2 text-label-md" aria-label="Breadcrumb"><span class="text-on-surface-variant">Dashboard</span><span class="material-symbols-outlined text-sm" aria-hidden="true">chevron_right</span><span class="font-semibold">Ringkasan Eksekutif</span></nav>
           <div class="header-campus flex items-center gap-2 px-3 py-2 rounded-lg bg-surface-container">
-<span class="material-symbols-outlined text-primary" aria-hidden="true">domain</span><span class="text-label-md">Kampus Viktor - Gedung Utama</span>
-</div>
+            <span class="material-symbols-outlined text-primary" aria-hidden="true">domain</span><span class="text-label-md">Kampus Viktor - Gedung Utama</span>
+          </div>
         </div>
         <div class="header-search">
           <label for="global-search" class="sr-only">Pencarian inventaris, belum tersedia</label>
           <div class="relative">
-<span class="material-symbols-outlined absolute left-3 top-3 text-outline" aria-hidden="true">search</span><input id="global-search" type="search" placeholder="Cari inventaris, ruangan, atau buku..." class="w-full h-10 pl-10 pr-3 bg-white rounded-xl text-body-sm shadow-sm" title="Pencarian dikembangkan pada tahap interaktivitas" disabled>
-</div>
+            <span class="material-symbols-outlined absolute left-3 top-3 text-outline" aria-hidden="true">search</span><input id="global-search" type="search" placeholder="Cari inventaris, ruangan, atau buku..." class="w-full h-10 pl-10 pr-3 bg-white rounded-xl text-body-sm shadow-sm" title="Pencarian dikembangkan pada tahap interaktivitas" disabled>
+          </div>
         </div>
         <div class="header-actions">
           <button type="button" class="header-request button bg-secondary-container text-on-secondary-container" title="Fitur pengajuan belum tersedia" disabled><span class="material-symbols-outlined" aria-hidden="true">add</span>Ajukan Sarpras</button>
-          
-                  <p class="panel-description mt-2">Kursi mahasiswa, meja dosen, Projector Epson, AC Split, dan whiteboard magnetik.</p>
-                </div>
-                <div>
-                  <div class="flex flex-wrap justify-between gap-2 text-label-md mb-2">
-<p class="flex items-center gap-2 font-bold"><span class="material-symbols-outlined text-surface-tint" aria-hidden="true">memory</span>Laboratorium</p>
-<p><span class="font-bold text-surface-tint">430 item</span> <span class="font-mono text-on-surface-variant">(34,5%)</span></p>
-</div>
-                  <div class="h-3 rounded-full bg-surface-container overflow-hidden" aria-hidden="true"><div class="h-full rounded-full bg-surface-tint" style="width:34.5%;"></div></div>
-                  <p class="panel-description mt-2">Desktop PC Core i7, monitor LED, Cisco Router &amp; Switch, dan meja lab komputer.</p>
-                </div>
-                <div>
-                  <div class="flex flex-wrap justify-between gap-2 text-label-md mb-2">
-<p class="flex items-center gap-2 font-bold"><span class="material-symbols-outlined text-secondary" aria-hidden="true">local_library</span>Perpustakaan</p>
-<p><span class="font-bold text-secondary">278 item</span> <span class="font-mono text-on-surface-variant">(22,3%)</span></p>
-</div>
-                  <div class="h-3 rounded-full bg-surface-container overflow-hidden" aria-hidden="true"><div class="h-full rounded-full bg-secondary-container" style="width:22.3%;"></div></div>
-                  <p class="panel-description mt-2">Rak buku baja ganda, meja baca partisi, PC OPAC katalog, dan printer laser.</p>
-                </div>
+        </div>
+      </div>
+    </header>
+
+    <main id="dashboard" tabindex="-1">
+      <div class="content-canvas">
+        <section class="flex flex-wrap items-end justify-between gap-4" aria-labelledby="dashboard-title">
+          <div>
+            <p class="text-label-md font-semibold uppercase tracking-wide text-primary">Dashboard</p>
+            <h1 id="dashboard-title" class="mt-1 text-headline-lg font-bold text-on-surface">Ringkasan Sarana &amp; Prasarana</h1>
+            <p class="panel-description">Pantau inventaris, kondisi barang, dan fasilitas akademik Kampus Viktor.</p>
+          </div>
+          <span class="badge bg-surface-container text-primary"><span class="material-symbols-outlined" aria-hidden="true">location_on</span>Kampus Viktor</span>
+        </section>
+
+        <section class="stat-grid" aria-label="Ringkasan inventaris">
+          <article class="panel stat-card">
+            <div class="stat-top">
+              <div>
+                <p class="panel-description">Jenis inventaris</p>
+                <p id="stat-records" class="mt-2 text-display-lg font-bold text-on-surface">0</p>
               </div>
-              <p class="text-label-sm text-on-surface-variant mt-3">Persentase dibulatkan ke satu angka desimal.</p>
+              <span class="stat-icon"><span class="material-symbols-outlined" aria-hidden="true">inventory_2</span></span>
             </div>
-            <div class="mt-6 p-4 rounded-xl bg-surface-container-low flex flex-wrap items-center justify-between gap-3">
-<p class="flex items-start gap-2 text-body-sm text-on-surface-variant"><span class="material-symbols-outlined text-primary" aria-hidden="true">fact_check</span><span>Kapasitas fasilitas terpakai 88,4% dari total alokasi inventaris aktif.</span></p>
-<span class="font-mono text-label-sm text-primary font-semibold">UNPAM-VK-2025</span>
-</div>
+            <p class="stat-note">Jumlah data barang yang tercatat.</p>
+          </article>
+          <article class="panel stat-card">
+            <div class="stat-top">
+              <div>
+                <p class="panel-description">Total kuantitas</p>
+                <p id="stat-qty" class="mt-2 text-display-lg font-bold text-on-surface">0</p>
+              </div>
+              <span class="stat-icon"><span class="material-symbols-outlined" aria-hidden="true">widgets</span></span>
+            </div>
+            <p class="stat-note">Akumulasi unit dari seluruh inventaris.</p>
+          </article>
+          <article class="panel stat-card">
+            <div class="stat-top">
+              <div>
+                <p class="panel-description">Kondisi baik</p>
+                <p id="stat-baik" class="mt-2 text-display-lg font-bold text-on-surface">0</p>
+              </div>
+              <span class="stat-icon"><span class="material-symbols-outlined" aria-hidden="true">task_alt</span></span>
+            </div>
+            <p class="stat-note">Unit yang siap digunakan.</p>
+          </article>
+          <article class="panel stat-card">
+            <div class="stat-top">
+              <div>
+                <p class="panel-description">Perlu perhatian</p>
+                <p id="stat-nonbaik" class="mt-2 text-display-lg font-bold text-on-surface">0</p>
+              </div>
+              <span class="stat-icon"><span class="material-symbols-outlined" aria-hidden="true">build</span></span>
+            </div>
+            <p class="stat-note">Unit dengan kondisi selain baik.</p>
+          </article>
+        </section>
+
+        <div class="analytics-grid">
+          <section class="panel" aria-labelledby="facility-heading">
+            <div class="flex items-start justify-between gap-3">
+              <div>
+                <h2 id="facility-heading" class="panel-title">Distribusi Inventaris per Fasilitas</h2>
+                <p class="panel-description">Contoh sebaran inventaris akademik untuk tampilan dashboard.</p>
+              </div>
+              <span class="material-symbols-outlined text-outline" aria-hidden="true">domain</span>
+            </div>
+            <div class="mt-6 space-y-5">
+              <div>
+                <div class="mb-2 flex flex-wrap justify-between gap-2 text-label-md">
+                  <p class="flex items-center gap-2 font-bold"><span class="material-symbols-outlined text-primary" aria-hidden="true">school</span>Ruang Kelas</p>
+                  <p><span class="font-bold text-primary">539 item</span> <span class="font-mono text-on-surface-variant">(43,2%)</span></p>
+                </div>
+                <div class="h-3 overflow-hidden rounded-full bg-surface-container" aria-hidden="true"><div class="h-full rounded-full bg-primary" style="width:43.2%;"></div></div>
+                <p class="panel-description mt-2">Kursi mahasiswa, meja dosen, proyektor, AC, dan papan tulis.</p>
+              </div>
+              <div>
+                <div class="mb-2 flex flex-wrap justify-between gap-2 text-label-md">
+                  <p class="flex items-center gap-2 font-bold"><span class="material-symbols-outlined text-surface-tint" aria-hidden="true">memory</span>Laboratorium</p>
+                  <p><span class="font-bold text-surface-tint">430 item</span> <span class="font-mono text-on-surface-variant">(34,5%)</span></p>
+                </div>
+                <div class="h-3 overflow-hidden rounded-full bg-surface-container" aria-hidden="true"><div class="h-full rounded-full bg-surface-tint" style="width:34.5%;"></div></div>
+                <p class="panel-description mt-2">Komputer, monitor, perangkat jaringan, dan meja praktikum.</p>
+              </div>
+              <div>
+                <div class="mb-2 flex flex-wrap justify-between gap-2 text-label-md">
+                  <p class="flex items-center gap-2 font-bold"><span class="material-symbols-outlined text-secondary" aria-hidden="true">local_library</span>Perpustakaan</p>
+                  <p><span class="font-bold text-secondary">278 item</span> <span class="font-mono text-on-surface-variant">(22,3%)</span></p>
+                </div>
+                <div class="h-3 overflow-hidden rounded-full bg-surface-container" aria-hidden="true"><div class="h-full rounded-full bg-secondary-container" style="width:22.3%;"></div></div>
+                <p class="panel-description mt-2">Rak buku, meja baca, komputer katalog, dan printer.</p>
+              </div>
+            </div>
+            <p class="panel-description mt-4">Angka fasilitas merupakan data simulasi; persentase dibulatkan satu desimal.</p>
           </section>
 
-          <section class="panel flex flex-col justify-between">
+          <section class="panel flex flex-col justify-between" aria-labelledby="condition-heading">
             <div>
               <div class="flex items-start justify-between gap-3">
-<div>
-<h2 class="panel-title">Kondisi Inventaris Keseluruhan</h2>
-<p class="panel-description">Distribusi total kuantitas barang berdasarkan kondisi.</p>
-</div>
-<span class="material-symbols-outlined text-outline" aria-hidden="true">pie_chart</span>
-</div>
+                <div>
+                  <h2 id="condition-heading" class="panel-title">Kondisi Inventaris Keseluruhan</h2>
+                  <p class="panel-description">Distribusi total kuantitas barang berdasarkan kondisi.</p>
+                </div>
+                <span class="material-symbols-outlined text-outline" aria-hidden="true">pie_chart</span>
+              </div>
               <div class="condition-layout">
-                <div class="flex-shrink-0 w-full" style="max-width:360px;">
+                <div class="w-full flex-shrink-0" style="max-width:360px;">
                   <canvas id="condition-chart" width="360" height="360" role="img" aria-label="Grafik kondisi inventaris berdasarkan total kuantitas"></canvas>
                   <p id="chart-fallback" class="hidden panel-description mt-2" role="alert">Grafik kondisi tidak dapat dimuat.</p>
                 </div>
                 <div class="condition-list space-y-2" id="condition-list"></div>
               </div>
             </div>
-            <button type="button" class="mt-6 inline-flex items-center gap-2 text-primary text-label-md font-bold self-start" title="Detail audit belum tersedia" disabled>Lihat Detail Audit Fisik<span class="material-symbols-outlined" aria-hidden="true">arrow_forward</span></button>
+            <button type="button" class="mt-6 inline-flex items-center gap-2 self-start text-label-md font-bold text-primary" title="Detail audit belum tersedia" disabled>Lihat Detail Audit Fisik<span class="material-symbols-outlined" aria-hidden="true">arrow_forward</span></button>
           </section>
         </div>
 
@@ -519,8 +586,8 @@
 
     <footer id="app-footer">
       <p class="font-semibold text-on-surface">SIMSARPRAS EDU • Universitas Pamulang</p>
-      <p>Milestone 2 — Slicing &amp; Layouting. Seluruh angka merupakan data simulasi untuk tugas akademik.</p>
-      <p>Pencarian, filter data, pengajuan, CRUD, dan laporan belum diaktifkan pada template ini.</p>
+      <p>Dashboard menampilkan ringkasan inventaris tersimpan dan data simulasi fasilitas.</p>
+      <p>Pencarian global dan pengajuan sarana pada header belum tersedia.</p>
     </footer>
   </div>
 
@@ -530,6 +597,58 @@
   <script>
     (() => {
       "use strict";
+      const svgNamespace = "http://www.w3.org/2000/svg";
+      const iconPaths = {
+        school: ["M3 10 12 3l9 7M5 9v12h14V9M9 21v-7h6v7"],
+        dashboard: ["M3 3h8v8H3zM13 3h8v5h-8zM13 10h8v11h-8zM3 13h8v8H3z"],
+        apartment: ["M3 21h18M5 21V4h14v17M9 8h2m2 0h2M9 12h2m2 0h2M9 16h2m2 0h2"],
+        domain: ["M3 21h18M5 21V4h14v17M9 8h2m2 0h2M9 12h2m2 0h2M9 16h2m2 0h2"],
+        meeting_room: ["M5 21V3h14v18M9 21V7h6v14M3 21h18"],
+        category: ["M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z"],
+        inventory_2: ["M4 7h16l1 14H3L4 7zM3 3h18v4H3zM10 11h4"],
+        science: ["M9 3h6M10 3v6l-6 10a2 2 0 0 0 2 3h12a2 2 0 0 0 2-3L14 9V3M7 16h10"],
+        local_library: ["M3 5a2 2 0 0 1 2-2h6v17H5a2 2 0 0 0-2 2zM21 5a2 2 0 0 0-2-2h-6v17h6a2 2 0 0 1 2 2z"],
+        fact_check: ["M9 5h11M9 12h11M9 19h11M3 5l1 1 2-2M3 12l1 1 2-2M3 19l1 1 2-2"],
+        build: ["M14 7a5 5 0 0 0-6-6l3 3-3 3-3-3a5 5 0 0 0 6 6l8 8a2 2 0 0 0 3-3z"],
+        assessment: ["M4 20V10h4v10zM10 20V4h4v16zM16 20v-7h4v7zM2 20h20"],
+        manage_accounts: ["M15 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M8.5 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM19 8v6m-3-3h6"],
+        settings: ["M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1-1.8 3.1-.2-.1a1.7 1.7 0 0 0-1.8.1l-.2.1h-3.6l-.1-.2a1.7 1.7 0 0 0-1.5-1l-.2-.1-1.8-3.1.1-.2a1.7 1.7 0 0 0-.5-1.7l-.2-.1v-3.6l.2-.1a1.7 1.7 0 0 0 .5-1.7l-.1-.2 1.8-3.1.2.1a1.7 1.7 0 0 0 1.8-.1l.1-.1h3.6l.2.2a1.7 1.7 0 0 0 1.5 1l.2.1 1.8 3.1-.1.2a1.7 1.7 0 0 0 .5 1.7l.2.1v3.6z"],
+        dns: ["M4 6c0-1.7 3.6-3 8-3s8 1.3 8 3-3.6 3-8 3-8-1.3-8-3zM4 6v6c0 1.7 3.6 3 8 3s8-1.3 8-3V6M4 12v6c0 1.7 3.6 3 8 3s8-1.3 8-3v-6"],
+        chevron_right: ["m9 18 6-6-6-6"],
+        search: ["M11 19a8 8 0 1 0 0-16 8 8 0 0 0 0 16zM21 21l-4.4-4.4"],
+        add: ["M12 5v14M5 12h14"],
+        location_on: ["M20 10c0 5-8 11-8 11S4 15 4 10a8 8 0 1 1 16 0zM12 10a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5z"],
+        widgets: ["M3 3h8v8H3zM13 3h8v8h-8zM3 13h8v8H3zM13 13h8v8h-8z"],
+        task_alt: ["M22 11.1V12a10 10 0 1 1-5.9-9.2M22 4 12 14l-4-4"],
+        memory: ["M5 5h14v14H5zM9 9h6v6H9zM8 2v3m4-3v3m4-3v3M8 19v3m4-3v3m4-3v3M2 8h3m-3 4h3m-3 4h3m14-8h3m-3 4h3m-3 4h3"],
+        pie_chart: ["M11 3a9 9 0 1 0 10 10h-9zM14 3v7h7a9 9 0 0 0-7-7z"],
+        arrow_forward: ["M5 12h14m-7-7 7 7-7 7"],
+        auto_stories: ["M12 7v14M3 5a2 2 0 0 1 2-2h6a3 3 0 0 1 3 3v15a3 3 0 0 0-3-3H5a2 2 0 0 0-2 2zM21 5a2 2 0 0 0-2-2h-4"],
+        admin_panel_settings: ["M12 22s8-4 8-11V5l-8-3-8 3v6c0 7 8 11 8 11zM9 12l2 2 4-4"],
+        schedule: ["M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20zM12 6v6l4 2"],
+        verified: ["M12 22s8-4 8-11V5l-8-3-8 3v6c0 7 8 11 8 11zM9 12l2 2 4-4"]
+      };
+      document.querySelectorAll(".material-symbols-outlined").forEach((icon) => {
+        const paths = iconPaths[icon.textContent.trim()];
+        const svg = document.createElementNS(svgNamespace, "svg");
+        svg.setAttribute("viewBox", "0 0 24 24");
+        svg.setAttribute("fill", "none");
+        svg.setAttribute("stroke", "currentColor");
+        svg.setAttribute("stroke-width", "1.8");
+        svg.setAttribute("stroke-linecap", "round");
+        svg.setAttribute("stroke-linejoin", "round");
+        svg.setAttribute("aria-hidden", "true");
+        svg.setAttribute("focusable", "false");
+        svg.setAttribute("class", icon.className);
+        svg.setAttribute("style", "width:1em;height:1em;");
+        (paths || ["M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM12 8v4m0 4h.01"]).forEach((pathData) => {
+          const path = document.createElementNS(svgNamespace, "path");
+          path.setAttribute("d", pathData);
+          svg.appendChild(path);
+        });
+        icon.replaceWith(svg);
+      });
+
       const sidebar = document.getElementById("app-sidebar");
       const shell = document.getElementById("app-shell");
       const openButton = document.getElementById("menu-open");
