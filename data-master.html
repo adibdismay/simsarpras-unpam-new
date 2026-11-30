@@ -10,10 +10,6 @@
   <script src="assets/js/auth.js"></script>
   <script src="assets/js/rbac.js"></script>
   <script>Auth.protectPage();</script>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500;600&amp;display=swap" rel="stylesheet">
-  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet">
   <script src="https://cdn.tailwindcss.com"></script>
   <script>tailwind.config = {
   "darkMode": "class",
@@ -417,11 +413,16 @@
       .sidebar-brand p:first-child { font-size:14px; line-height:20px; }
       .sidebar-brand p:last-child { font-size:10px; line-height:15px; }
       #menu-close { margin:0 0 0 auto; color:#6b7280; border-color:transparent; background:#f8fafc; }
-      .header-breadcrumb, .header-help { display: none; }
+      .header-breadcrumb, .header-help { display: none !important; }
       .header-row { padding-inline: 16px; gap: 8px; }
       .header-actions { margin-left: auto; gap: 8px; }
     }
     @media (max-width: 767px) {
+      .header-search,
+      .header-request,
+      .header-help,
+      .header-actions > .flex.items-center.gap-2 { display:none !important; }
+      #logout-button { width:40px; height:40px; padding:0; gap:0; font-size:0; }
       .content-canvas { padding: 16px; gap: 20px; }
       .panel { padding: 20px; }
       .gallery-grid { grid-template-columns: minmax(0, 1fr); }
@@ -525,10 +526,11 @@
         <div class="header-actions">
           <button type="button" class="header-request button bg-secondary-container text-on-secondary-container" title="Fitur pengajuan belum tersedia" disabled><span class="material-symbols-outlined" aria-hidden="true">add</span>Ajukan Sarpras</button>
           <div class="relative">
-<button type="button" class="icon-button" aria-label="Notifikasi, tampilan contoh" title="Notifikasi belum tersedia" disabled><span class="material-symbols-outlined" aria-hidden="true">notifications</span></button><span class="absolute top-0 right-0 w-4 h-4 rounded-full bg-error text-white text-[10px] flex items-center justify-center">3</span>
-  <div id="notification-dropdown" class="absolute right-0 top-full mt-2 w-72 bg-white rounded-xl shadow-xl z-30 border border-surface-container-low" role="menu" aria-labelledby="notification-button">
+            <button type="button" id="notification-button" class="icon-button" aria-label="Tampilkan notifikasi" aria-controls="notification-dropdown" aria-expanded="false" title="Tampilkan notifikasi"><span class="material-symbols-outlined" aria-hidden="true">notifications</span></button>
+            <span class="pointer-events-none absolute top-0 right-0 w-4 h-4 rounded-full bg-error text-white text-[10px] flex items-center justify-center" aria-hidden="true">3</span>
+            <div id="notification-dropdown" class="hidden absolute right-0 top-full mt-2 w-72 bg-white rounded-xl shadow-xl z-30 border border-surface-container-low" role="region" aria-labelledby="notification-heading" hidden>
     <div class="flex items-center justify-between px-4 py-3 border-b border-surface-container">
-      <p class="text-label-md font-semibold">Notifikasi</p>
+      <h2 id="notification-heading" class="text-label-md font-semibold">Notifikasi</h2>
       <button type="button" id="notification-close" class="text-outline text-label-md font-semibold hover:text-primary" aria-label="Tutup notifikasi">Tutup</button>
     </div>
     <ul class="divide-y divide-surface-container">
@@ -559,7 +561,7 @@
             <span class="material-symbols-outlined text-outline" aria-hidden="true">expand_more</span>
           </div>
           <button type="button" id="theme-toggle" aria-label="Aktifkan mode gelap" title="Ubah tema terang/gelap"><span class="material-symbols-outlined theme-icon-light" aria-hidden="true">dark_mode</span><span class="material-symbols-outlined theme-icon-dark" aria-hidden="true">light_mode</span></button>
-          <button type="button" id="logout-button" class="inline-flex items-center gap-2 h-10 px-3 rounded-lg text-label-md font-semibold text-on-surface-variant hover:bg-error-container hover:text-error transition-colors" title="Keluar dari sesi demo"><span class="material-symbols-outlined" aria-hidden="true">logout</span>Keluar</button>
+          <button type="button" id="logout-button" class="inline-flex items-center gap-2 h-10 px-3 rounded-lg text-label-md font-semibold text-on-surface-variant hover:bg-error-container hover:text-error transition-colors" title="Keluar dari sesi demo" aria-label="Keluar"><span class="material-symbols-outlined" aria-hidden="true">logout</span>Keluar</button>
         </div>
       </div>
     </header>
@@ -1667,6 +1669,37 @@
         loadSelect('filter-gedung', MasterStore.getBuildings(), 'Gedung');
         loadSelect('filter-ruangan', MasterStore.getRooms(), 'Ruangan');
       }
+    })();
+  </script>
+  <script>
+    (() => {
+      const button = document.getElementById("notification-button");
+      const dropdown = document.getElementById("notification-dropdown");
+      const closeButton = document.getElementById("notification-close");
+      if (!button || !dropdown || !closeButton) {
+        console.error("Kontrol notifikasi tidak lengkap pada halaman Data Inventaris.");
+        return;
+      }
+
+      function setOpen(open, restoreFocus = false) {
+        dropdown.hidden = !open;
+        dropdown.classList.toggle("hidden", !open);
+        button.setAttribute("aria-expanded", String(open));
+        if (!open && restoreFocus) button.focus();
+      }
+
+      button.addEventListener("click", () => setOpen(dropdown.hidden));
+      closeButton.addEventListener("click", () => setOpen(false, true));
+      document.addEventListener("click", (event) => {
+        if (!dropdown.hidden && !dropdown.contains(event.target) && !button.contains(event.target)) {
+          setOpen(false);
+        }
+      });
+      document.addEventListener("keydown", (event) => {
+        if (event.key === "Escape" && !dropdown.hidden) {
+          setOpen(false, true);
+        }
+      });
     })();
   </script>
 </body>
