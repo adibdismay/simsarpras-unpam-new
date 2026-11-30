@@ -10,10 +10,6 @@
   <script src="assets/js/auth.js"></script>
   <script src="assets/js/rbac.js"></script>
   <script>Auth.protectPage();</script>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500;600&amp;display=swap" rel="stylesheet">
-  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet">
   <script src="https://cdn.tailwindcss.com"></script>
   <script>tailwind.config = {
   "darkMode": "class",
@@ -258,28 +254,33 @@
       tr { break-inside: avoid; page-break-inside: avoid; }
       th, td { border: 1px solid #9ca3af; padding: 8px; }
     }
+    #notification-dropdown {
+      display: none;
+      position: absolute;
+      top: calc(100% + 8px);
+      right: 0;
+      width: min(280px, calc(100vw - 24px));
+      max-height: min(70vh, 360px);
+      overflow: auto;
+      border: 1px solid #e5e7eb;
+      border-radius: 8px;
+      background: #ffffff;
+      box-shadow: 0 8px 16px rgba(0, 0, 0, 0.1);
+      z-index: 50;
+    }
+    #notification-dropdown[hidden] { display: none !important; }
+    #notification-dropdown.show:not([hidden]) { display: block; }
+    #notification-close:hover { color: #2563eb; }
+    @media (max-width: 767px) {
+      #notification-dropdown {
+        position: fixed;
+        top: 72px;
+        right: 12px;
+        width: min(320px, calc(100% - 24px));
+        max-height: min(360px, calc(100dvh - 88px));
+      }
+    }
   </style>
-
-  /* Notification dropdown */
-  #notification-dropdown {
-    display: none;
-    position: absolute;
-    right: 0;
-    top: 100%;
-    margin-top: 4px;
-    width: 280px;
-    background: #ffffff;
-    border: 1px solid #e5e7eb;
-    border-radius: 8px;
-    box-shadow: 0 8px 16px rgba(0, 0, 0, 0.1);
-    z-index: 30;
-  }
-  #notification-dropdown.show {
-    display: block !important;
-  }
-  #notification-close:hover {
-    color: #2563eb;
-  }
 </head>
 
 <body class="bg-background font-sans text-body-md text-on-surface antialiased">
@@ -354,10 +355,10 @@
         <div class="header-actions">
           <button type="button" class="header-request button bg-secondary-container text-on-secondary-container" title="Fitur pengajuan belum tersedia" disabled><span class="material-symbols-outlined" aria-hidden="true">add</span>Ajukan Sarpras</button>
           <div class="relative">
-  <button type="button" id="notification-button" class="icon-button" aria-label="Notifikasi, tampilan contoh" title="Notifikasi belum tersedia"><span class="material-symbols-outlined" aria-hidden="true">notifications</span></button><span class="absolute top-0 right-0 w-4 h-4 rounded-full bg-error text-white text-[10px] flex items-center justify-center">3</span>
-  <div id="notification-dropdown" class="absolute right-0 top-full mt-2 w-72 bg-white rounded-xl shadow-xl z-30 border border-surface-container-low" role="menu" aria-labelledby="notification-button">
+  <button type="button" id="notification-button" class="icon-button" aria-label="Tampilkan notifikasi" aria-controls="notification-dropdown" aria-expanded="false" title="Tampilkan notifikasi"><span class="material-symbols-outlined" aria-hidden="true">notifications</span></button><span class="pointer-events-none absolute top-0 right-0 w-4 h-4 rounded-full bg-error text-white text-[10px] flex items-center justify-center" aria-hidden="true">3</span>
+  <div id="notification-dropdown" class="hidden absolute bg-white rounded-xl shadow-xl border border-surface-container-low" role="region" aria-labelledby="notification-heading" hidden>
     <div class="flex items-center justify-between px-4 py-3 border-b border-surface-container">
-      <p class="text-label-md font-semibold">Notifikasi</p>
+      <h2 id="notification-heading" class="text-label-md font-semibold">Notifikasi</h2>
       <button type="button" id="notification-close" class="text-outline text-label-md font-semibold hover:text-primary" aria-label="Tutup notifikasi">Tutup</button>
     </div>
     <ul class="divide-y divide-surface-container">
@@ -604,43 +605,41 @@
 
 <script>
   (function() {
-    console.log('NOTIFICATION SCRIPT: START');
-    var notifyBtn = document.querySelector('[aria-label="Notifikasi, tampilan contoh"]');
+    var notifyBtn = document.getElementById('notification-button');
     var dropdown = document.getElementById('notification-dropdown');
     var closeBtn = document.getElementById('notification-close');
-    console.log('NOTIFICATION SCRIPT: notifyBtn=', !!notifyBtn, 'dropdown=', !!dropdown);
-    if (!notifyBtn || !dropdown) return;
+    if (!notifyBtn || !dropdown || !closeBtn) {
+      console.error('Kontrol notifikasi tidak lengkap pada halaman laporan.');
+      return;
+    }
 
-    function toggleDropdown(show) {
-      if (show) {
-        dropdown.classList.add('show');
-        notifyBtn.setAttribute('aria-expanded', 'true');
-      } else {
-        dropdown.classList.remove('show');
-        notifyBtn.setAttribute('aria-expanded', 'false');
-      }
+    function toggleDropdown(show, restoreFocus) {
+      dropdown.hidden = !show;
+      dropdown.classList.toggle('hidden', !show);
+      dropdown.classList.toggle('show', show);
+      notifyBtn.setAttribute('aria-expanded', String(show));
+      if (!show && restoreFocus) notifyBtn.focus();
     }
 
     notifyBtn.addEventListener('click', function (e) {
       e.stopPropagation();
-      var isOpen = dropdown.classList.contains('show');
-      toggleDropdown(!isOpen);
+      toggleDropdown(dropdown.hidden);
     });
 
     closeBtn.addEventListener('click', function (e) {
       e.stopPropagation();
-      toggleDropdown(false);
+      toggleDropdown(false, true);
     });
 
     document.addEventListener('click', function (e) {
-      if (!dropdown.contains(e.target) && e.target !== notifyBtn) {
+      if (!dropdown.hidden && !dropdown.contains(e.target) && !notifyBtn.contains(e.target)) {
         toggleDropdown(false);
       }
     });
 
     document.addEventListener('keydown', function (e) {
-      if (e.key === 'Escape' && dropdown.classList.contains('show')) {
-        toggleDropdown(false);
+      if (e.key === 'Escape' && !dropdown.hidden) {
+        toggleDropdown(false, true);
       }
     });
   })();
