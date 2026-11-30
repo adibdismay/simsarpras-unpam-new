@@ -8,7 +8,7 @@
   <script>
     // Arahkan berdasarkan sesi demo: dashboard jika ada, selain itu login.
     if (!Auth.storageUnavailable() && Auth.isAuthenticated()) {
-      window.location.replace(Auth.DASHBOARD_PAGE);
+      window.location.replace(Auth.ADMIN_DASHBOARD);
     } else {
       window.location.replace(Auth.LOGIN_PAGE);
     }

@@ -24,6 +24,7 @@ var tableBody = document.getElementById('laboratorium-table-body');
   const btnTambah = document.getElementById('btn-tambah');
   const modalBackdrop = document.getElementById('laboratorium-modal-backdrop');
   const modalTitle = document.getElementById('laboratorium-modal-title');
+  const modalClose = document.getElementById('laboratorium-modal-close');
   const form = document.getElementById('laboratorium-form');
   const formCancel = document.getElementById('laboratorium-form-cancel');
   const formSubmit = document.getElementById('laboratorium-form-submit');
@@ -67,10 +68,10 @@ var tableBody = document.getElementById('laboratorium-table-body');
 
     if (record) {
       modalTitle.textContent = 'Ubah Laboratorium';
-      kode.value = record.id || '';
+      kode.value = record.code || record.id || '';
       gedung.value = record.buildingId || '';
       nama.value = record.name || '';
-      jenis.value = record.type || 'komputer';
+      jenis.value = record.type || (record.jenis || '').replace(/^lab-/, '') || 'komputer';
       capacity.value = record.capacity || '';
       formSubmit.textContent = 'Update';
       formSubmit.classList.remove('bg-primary');
@@ -114,6 +115,10 @@ var tableBody = document.getElementById('laboratorium-table-body');
       kodeError.textContent = 'Kode wajib diisi';
       kode.classList.add('field-input-error');
       valid = false;
+    } else if (!/^[A-Za-z0-9_-]+$/.test(kode.value.trim())) {
+      kodeError.textContent = 'Kode hanya boleh berisi huruf, angka, dash, dan underscore';
+      kode.classList.add('field-input-error');
+      valid = false;
     }
     if (!gedung.value) {
       gedungError.textContent = 'Gedung wajib dipilih';
@@ -130,8 +135,8 @@ var tableBody = document.getElementById('laboratorium-table-body');
       jenis.classList.add('field-input-error');
       valid = false;
     }
-    if (capacity.value && isNaN(parseInt(capacity.value, 10))) {
-      capacityError.textContent = 'Kapasitas harus angka';
+    if (capacity.value && (!Number.isInteger(Number(capacity.value)) || Number(capacity.value) < 1)) {
+      capacityError.textContent = 'Kapasitas harus bilangan bulat lebih besar dari 0';
       capacity.classList.add('field-input-error');
       valid = false;
     }
@@ -170,31 +175,32 @@ var tableBody = document.getElementById('laboratorium-table-body');
 
       const building = MasterStore.getBuildingById(laboratorium.buildingId);
       const buildingName = building ? building.name : '-';
+      const escapedId = String(laboratorium.id).replace(/[^A-Za-z0-9_-]/g, '');
+      const escapeHtml = value => String(value ?? '').replace(/[&<>"']/g, char => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      })[char]);
 
       // RBAC: only admin can see edit/delete buttons
       let actionsHtml = '';
       if (Auth && Auth.canManageData() === true) {
         actionsHtml = `
-          <td class="py-3 px-4 text-center">
-            <div class="flex items-center justify-center gap-1">
-              <button class="p-1.5 rounded hover:bg-surface-container text-on-surface-variant hover:text-primary transition-colors" type="button" aria-label="Detail" onclick="laboratorium.viewDetail('${laboratorium.id}')">
+          <div class="flex items-center justify-center gap-1">
+              <button class="p-1.5 rounded hover:bg-surface-container text-on-surface-variant hover:text-primary transition-colors" type="button" aria-label="Detail" onclick="laboratorium.viewDetail('${escapedId}')">
                 <span class="material-symbols-outlined">visibility</span>
               </button>
-              <button class="p-1.5 rounded hover:bg-surface-container text-primary hover:text-primary-container transition-colors" type="button" aria-label="Edit" onclick="laboratorium.edit('${laboratorium.id}')">
+              <button class="p-1.5 rounded hover:bg-surface-container text-primary hover:text-primary-container transition-colors" type="button" aria-label="Edit" onclick="laboratorium.edit('${escapedId}')">
                 <span class="material-symbols-outlined">edit</span>
               </button>
-              <button class="p-1.5 rounded hover:bg-surface-container text-error hover:text-error-container transition-colors" type="button" aria-label="Hapus" onclick="laboratorium.confirmDelete('${laboratorium.id}')">
+              <button class="p-1.5 rounded hover:bg-surface-container text-error hover:text-error-container transition-colors" type="button" aria-label="Hapus" onclick="laboratorium.confirmDelete('${escapedId}')">
                 <span class="material-symbols-outlined">delete</span>
               </button>
-            </div>
-          </td>
+          </div>
         `;
       } else {
         // Mahasiswa: show disabled read-only view
         actionsHtml = `
-          <td class="py-3 px-4 text-center">
-            <div class="flex items-center justify-center gap-1">
-              <button class="p-1.5 rounded cursor-not-allowed bg-surface-container text-on-surface-variant opacity-40" type="button" aria-label="Detail (Admin only)" onclick="laboratorium.viewDetail('${laboratorium.id}')" disabled>
+          <div class="flex items-center justify-center gap-1">
+              <button class="p-1.5 rounded cursor-not-allowed bg-surface-container text-on-surface-variant opacity-40" type="button" aria-label="Detail (Admin only)" onclick="laboratorium.viewDetail('${escapedId}')" disabled>
                 <span class="material-symbols-outlined">visibility</span>
               </button>
               <button class="p-1.5 rounded cursor-not-allowed bg-surface-container text-on-surface-variant opacity-40" type="button" aria-label="Edit (Admin only)" disabled>
@@ -203,30 +209,30 @@ var tableBody = document.getElementById('laboratorium-table-body');
               <button class="p-1.5 rounded cursor-not-allowed bg-surface-container text-on-surface-variant opacity-40" type="button" aria-label="Hapus (Admin only)" disabled>
                 <span class="material-symbols-outlined">delete</span>
               </button>
-            </div>
-          </td>
+          </div>
         `;
       }
       const trContent = `
         <td class="py-3 px-4 text-center"><input class="row-checkbox w-4 h-4 rounded text-primary focus:ring-0 cursor-pointer" type="checkbox"></td>
-        <td class="py-3 px-3 font-code-sm text-code-sm font-semibold text-primary">${laboratorium.id}</td>
+        <td class="py-3 px-3 font-code-sm text-code-sm font-semibold text-primary">${escapeHtml(laboratorium.code || laboratorium.id)}</td>
         <td class="py-3 px-3">
           <div class="flex items-center gap-3">
             <div class="w-9 h-9 rounded-lg bg-surface-container flex items-center justify-center text-primary"><span class="material-symbols-outlined">science</span></div>
-            <div><div class="font-label-md text-label-md font-semibold text-on-surface">${laboratorium.name || '-'}</div></div>
+            <div><div class="font-label-md text-label-md font-semibold text-on-surface">${escapeHtml(laboratorium.name || '-')}</div></div>
           </div>
         </td>
-        <td class="py-3 px-3 text-on-surface-variant font-body-sm text-body-sm">${buildingName}</td>
+        <td class="py-3 px-3 text-on-surface-variant font-body-sm text-body-sm">${escapeHtml(buildingName)}</td>
         <td class="py-3 px-3">
           <span class="badge bg-surface-container text-primary">
             <span class="w-1.5 h-1.5 rounded-full bg-primary" aria-hidden="true"></span>
-            ${laboratorium.type === 'komputer' ? 'Komputer' : laboratorium.type === 'jaringan' ? 'Jaringan' : laboratorium.type === 'multimedia' ? 'Multimedia' : laboratorium.type === 'fisika' ? 'Fisika' : laboratorium.type === 'biologi' ? 'Biologi' : laboratorium.type === 'kimia' ? 'Kimia' : 'Lainnya'}
+            ${laboratorium.type === 'komputer' || laboratorium.jenis === 'lab-komputer' ? 'Komputer' : laboratorium.type === 'jaringan' || laboratorium.jenis === 'lab-jaringan' ? 'Jaringan' : laboratorium.type === 'multimedia' || laboratorium.jenis === 'lab-multimedia' ? 'Multimedia' : laboratorium.type === 'fisika' ? 'Fisika' : laboratorium.type === 'biologi' ? 'Biologi' : laboratorium.type === 'kimia' ? 'Kimia' : 'Lainnya'}
           </span>
         </td>
         <td class="py-3 px-3 text-on-surface-variant font-body-sm text-body-sm">${laboratorium.capacity || '-'}</td>
         <td class="py-3 px-4 text-center">${actionsHtml}</td>
       `;
       tr.innerHTML = trContent;
+      tableBody.appendChild(tr);
     });
   }
 
@@ -235,7 +241,6 @@ var tableBody = document.getElementById('laboratorium-table-body');
       alert('Akses ditolak: Anda tidak memiliki wewenang untuk mengakses fitur ini.');
       return;
     }
-    if (!confirm('Hapus laboratorium ini? Data terkait akan dihapus.')) return;
     deleteTargetId = id;
     deleteBackdrop.hidden = false;
     deleteConfirm.focus();
@@ -251,8 +256,9 @@ var tableBody = document.getElementById('laboratorium-table-body');
       return;
     }
 
+    let inventory;
     try {
-      const inventory = InventoryStore.getAll();
+      inventory = InventoryStore.getAll();
       if (!Array.isArray(inventory)) throw new Error('Struktur data tidak valid');
     } catch (e) {
       alert('Gagal membaca data inventaris. Penghapusan dibatalkan.');
@@ -260,7 +266,7 @@ var tableBody = document.getElementById('laboratorium-table-body');
       return;
     }
 
-    const targetName = MasterStore.getRoomById(deleteTargetId)?.name || '';
+    const targetName = MasterStore.getLaboratoryById(deleteTargetId)?.name || '';
     const targetNameLower = targetName.trim().toLowerCase();
 
     let inventoryReferences = inventory.filter(item => {
@@ -277,7 +283,7 @@ var tableBody = document.getElementById('laboratorium-table-body');
       return;
     }
 
-    const result = MasterStore.deleteRoom(deleteTargetId);
+    const result = MasterStore.deleteLaboratory(deleteTargetId);
 
     if (result.success) {
       deleteBackdrop.hidden = true;
@@ -297,7 +303,7 @@ var tableBody = document.getElementById('laboratorium-table-body');
     if (!validateForm()) return;
 
     const data = {
-      id: kode.value.trim(),
+      code: kode.value.trim(),
       buildingId: gedung.value,
       name: nama.value.trim(),
       type: jenis.value,
@@ -306,9 +312,10 @@ var tableBody = document.getElementById('laboratorium-table-body');
 
     let result;
     if (isEditing) {
-      result = MasterStore.updateRoom(currentEditId, data);
+      result = MasterStore.updateLaboratory(currentEditId, data);
     } else {
-      result = MasterStore.addRoom(data);
+      data.id = kode.value.trim();
+      result = MasterStore.addLaboratory(data);
     }
 
     if (result.success) {
@@ -320,14 +327,14 @@ var tableBody = document.getElementById('laboratorium-table-body');
   }
 
   function edit(id) {
-    const laboratorium = MasterStore.getRoomById(id);
+    const laboratorium = MasterStore.getLaboratoryById(id);
     if (laboratorium) {
       initForm(laboratorium);
     }
   }
 
   function viewDetail(id) {
-    const laboratorium = MasterStore.getRoomById(id);
+    const laboratorium = MasterStore.getLaboratoryById(id);
     if (laboratorium) {
       const building = MasterStore.getBuildingById(laboratorium.buildingId);
       alert(`Laboratorium: ${laboratorium.name}\nKode: ${laboratorium.id}\nGedung: ${building ? building.name : '-'}\nTipe: ${laboratorium.type || '-'}\nKapasitas: ${laboratorium.capacity || '-'}`);
@@ -343,11 +350,16 @@ var tableBody = document.getElementById('laboratorium-table-body');
       saveForm();
     });
 
-    formCancel.addEventListener('click', () => {
+    const closeForm = () => {
       modalBackdrop.hidden = true;
       form.reset();
       isEditing = false;
       currentEditId = null;
+    };
+    formCancel.addEventListener('click', closeForm);
+    modalClose.addEventListener('click', closeForm);
+    modalBackdrop.addEventListener('click', event => {
+      if (event.target === modalBackdrop) closeForm();
     });
 
     deleteCancel.addEventListener('click', () => {
@@ -379,6 +391,6 @@ var tableBody = document.getElementById('laboratorium-table-body');
   }
 
   if (typeof global !== 'undefined') {
-    global.laboratorium = { loadData, confirmDelete, handleDeleteConfirm };
+    global.laboratorium = { loadData, confirmDelete, handleDeleteConfirm, edit, viewDetail };
   }
 })(typeof globalThis !== 'undefined' ? globalThis : this);

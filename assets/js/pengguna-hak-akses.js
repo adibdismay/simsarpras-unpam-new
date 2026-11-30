@@ -10,6 +10,7 @@
   const btnTambah = document.getElementById('btn-tambah');
   const modalBackdrop = document.getElementById('pengguna-hak-akses-modal-backdrop');
   const modalTitle = document.getElementById('pengguna-hak-akses-modal-title');
+  const modalClose = document.getElementById('pengguna-hak-akses-modal-close');
   const form = document.getElementById('pengguna-hak-akses-form');
   const formCancel = document.getElementById('pengguna-hak-akses-form-cancel');
   const formSubmit = document.getElementById('pengguna-hak-akses-form-submit');
@@ -20,7 +21,6 @@
   const status = document.getElementById('pengguna-hak-akses-status');
   const hak = document.getElementById('pengguna-hak-akses-hak');
   const gedungSelect = document.getElementById('pengguna-hak-akses-kantor');
-  const kodeError = document.getElementById('pengguna-hak-akses-kode-error');
   const namaError = document.getElementById('pengguna-hak-akses-nama-error');
   const usernameError = document.getElementById('pengguna-hak-akses-username-error');
   const roleError = document.getElementById('pengguna-hak-akses-role-error');
@@ -44,6 +44,10 @@
       opt.textContent = building.name || `Gedung ${building.id}`;
       gedungSelect.appendChild(opt);
     });
+  }
+
+  function canManageUsers() {
+    return typeof Auth !== 'undefined' && Auth.canManageData() === true;
   }
 
   function initForm(record) {
@@ -75,7 +79,6 @@
       hak.value = '';
     }
 
-    kodeError.textContent = '';
     namaError.textContent = '';
     usernameError.textContent = '';
     roleError.textContent = '';
@@ -92,7 +95,6 @@
 
   function validateForm() {
     let valid = true;
-    kodeError.textContent = '';
     namaError.textContent = '';
     usernameError.textContent = '';
     roleError.textContent = '';
@@ -124,6 +126,14 @@
     if (!kantor.value) {
       kantorError.textContent = 'Gedung wajib dipilih';
       kantor.classList.add('field-input-error');
+      valid = false;
+    }
+    if (MasterStore.getUsers().some(user =>
+      String(user.username || '').toLowerCase() === username.value.trim().toLowerCase()
+      && user.id !== currentEditId
+    )) {
+      usernameError.textContent = 'Username sudah digunakan';
+      username.classList.add('field-input-error');
       valid = false;
     }
     if (!status.value) {
@@ -168,33 +178,37 @@
       const buildingName = building ? building.name : '-';
       const roleLabel = user.role === 'admin' ? 'Admin' : user.role === 'staff' ? 'Staff' : 'Pengguna';
       const statusLabel = user.status === 'aktif' ? 'Aktif' : 'Non-Aktif';
+      const escapeHtml = value => String(value ?? '').replace(/[&<>"']/g, char => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      })[char]);
+      const safeId = String(user.id).replace(/[^A-Za-z0-9_-]/g, '');
 
       tr.innerHTML = `
         <td class="py-3 px-4 text-center"><input class="row-checkbox w-4 h-4 rounded text-primary focus:ring-0 cursor-pointer" type="checkbox"></td>
-        <td class="py-3 px-3 font-code-sm text-code-sm font-semibold text-primary">${user.id || '-'}</td>
+        <td class="py-3 px-3 font-code-sm text-code-sm font-semibold text-primary">${escapeHtml(user.id || '-')}</td>
         <td class="py-3 px-3">
           <div class="flex items-center gap-3">
             <div class="w-9 h-9 rounded-lg bg-surface-container flex items-center justify-center text-primary"><span class="material-symbols-outlined">manage_accounts</span></div>
-            <div><div class="font-label-md text-label-md font-semibold text-on-surface">${user.nama || '-'}</div></div>
+            <div><div class="font-label-md text-label-md font-semibold text-on-surface">${escapeHtml(user.nama || '-')}</div></div>
           </div>
         </td>
-        <td class="py-3 px-3 text-on-surface-variant font-body-sm text-body-sm">${user.username || '-'}</td>
+        <td class="py-3 px-3 text-on-surface-variant font-body-sm text-body-sm">${escapeHtml(user.username || '-')}</td>
         <td class="py-3 px-3">
           <span class="badge">${roleLabel}</span>
         </td>
-        <td class="py-3 px-3 text-on-surface-variant font-body-sm text-body-sm">${buildingName}</td>
+        <td class="py-3 px-3 text-on-surface-variant font-body-sm text-body-sm">${escapeHtml(buildingName)}</td>
         <td class="py-3 px-3">
           <span class="badge">${statusLabel}</span>
         </td>
         <td class="py-3 px-4 text-center">
           <div class="flex items-center justify-center gap-1">
-            <button class="p-1.5 rounded hover:bg-surface-container text-on-surface-variant hover:text-primary transition-colors" type="button" aria-label="Detail" onclick="pengguna.viewDetail('${user.id}')">
+            <button class="p-1.5 rounded hover:bg-surface-container text-on-surface-variant hover:text-primary transition-colors" type="button" aria-label="Detail" onclick="pengguna.viewDetail('${safeId}')">
               <span class="material-symbols-outlined">visibility</span>
             </button>
-            <button class="p-1.5 rounded hover:bg-surface-container text-primary hover:text-primary-container transition-colors" type="button" aria-label="Edit" onclick="pengguna.edit('${user.id}')">
+            <button class="p-1.5 rounded hover:bg-surface-container text-primary hover:text-primary-container transition-colors" type="button" aria-label="Edit" onclick="pengguna.edit('${safeId}')">
               <span class="material-symbols-outlined">edit</span>
             </button>
-            <button class="p-1.5 rounded hover:bg-surface-container text-error hover:text-error-container transition-colors" type="button" aria-label="Hapus" onclick="pengguna.confirmDelete('${user.id}')">
+            <button class="p-1.5 rounded hover:bg-surface-container text-error hover:text-error-container transition-colors" type="button" aria-label="Hapus" onclick="pengguna.confirmDelete('${safeId}')">
               <span class="material-symbols-outlined">delete</span>
             </button>
           </div>
@@ -205,13 +219,20 @@
   }
 
   function confirmDelete(id) {
-    if (!confirm('Hapus pengguna ini? Penghapusan tidak dapat dibatalkan.')) return;
+    if (!canManageUsers()) {
+      alert('Akses ditolak: Anda tidak memiliki wewenang untuk menghapus pengguna.');
+      return;
+    }
     deleteTargetId = id;
     deleteBackdrop.hidden = false;
     deleteConfirm.focus();
   }
 
   function handleDeleteConfirm() {
+    if (!canManageUsers()) {
+      alert('Akses ditolak: Anda tidak memiliki wewenang untuk menghapus pengguna.');
+      return;
+    }
     if (!deleteTargetId) return;
     deleteConfirm.disabled = true;
 
@@ -231,10 +252,14 @@
   }
 
   function saveForm() {
+    if (!canManageUsers()) {
+      alert('Akses ditolak: Anda tidak memiliki wewenang untuk mengelola pengguna.');
+      return;
+    }
     if (!validateForm()) return;
 
     const data = {
-      id: '',
+      id: isEditing && currentEditId ? currentEditId : generateUserId(),
       nama: nama.value.trim(),
       username: username.value.trim(),
       role: role.value,
@@ -252,6 +277,7 @@
       } else {
         alert('Gagal menyimpan: ' + (result.errors ? result.errors.join('. ') : 'Unknown error'));
       }
+
     } else {
       const result = MasterStore.addUser(data);
       if (result.success) {
@@ -261,6 +287,16 @@
         alert('Gagal menyimpan: ' + (result.errors ? result.errors.join('. ') : 'Unknown error'));
       }
     }
+  }
+
+  function generateUserId() {
+    const existing = new Set(MasterStore.getUsers().map(user => user.id));
+    let id;
+    let sequence = 0;
+    do {
+      id = `user-${Date.now()}-${sequence++}`;
+    } while (existing.has(id));
+    return id;
   }
 
   function edit(id) {
@@ -287,11 +323,16 @@
       saveForm();
     });
 
-    formCancel.addEventListener('click', () => {
+    const closeForm = () => {
       modalBackdrop.hidden = true;
       form.reset();
       isEditing = false;
       currentEditId = null;
+    };
+    formCancel.addEventListener('click', closeForm);
+    modalClose.addEventListener('click', closeForm);
+    modalBackdrop.addEventListener('click', event => {
+      if (event.target === modalBackdrop) closeForm();
     });
 
     deleteCancel.addEventListener('click', () => {
@@ -323,6 +364,6 @@
   }
 
   if (typeof global !== 'undefined') {
-    global.pengguna = { loadData, confirmDelete, handleDeleteConfirm };
+    global.pengguna = { loadData, confirmDelete, handleDeleteConfirm, edit, viewDetail };
   }
 })(typeof globalThis !== 'undefined' ? globalThis : this);

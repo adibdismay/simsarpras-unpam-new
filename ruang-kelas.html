@@ -245,6 +245,31 @@
         </div>
       </div>
 
+      <section id="ruang-kelas-list" class="px-space-xl py-space-lg bg-surface flex flex-col gap-space-md">
+        <div class="flex flex-wrap items-center justify-between gap-space-sm">
+          <div class="flex items-center gap-2 font-label-md text-label-md text-on-surface-variant">
+            <span class="material-symbols-outlined text-primary" aria-hidden="true">school</span>
+            <h1 class="font-headline-lg text-headline-lg font-bold text-on-surface tracking-tight">Ruang Kelas</h1>
+          </div>
+          <button class="flex items-center gap-1.5 px-4 py-2 rounded-xl bg-primary text-on-primary hover:bg-primary-container font-label-md text-label-md font-bold transition-all shadow-md" id="btn-tambah" type="button">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">add</span>
+            <span>Tambah Ruang Kelas</span>
+          </button>
+        </div>
+        <p class="font-body-sm text-body-sm text-on-surface-variant">Kelola ruang kelas dan kapasitasnya.</p>
+        <div class="table-container">
+          <table>
+            <thead>
+              <tr>
+                <th scope="col">Pilih</th>
+                <th scope="col">Kode</th>
+                <th scope="col">Nama</th>
+                <th scope="col">Gedung</th>
+                <th scope="col">Jenis</th>
+                <th scope="col">Kapasitas</th>
+                <th scope="col">Aksi</th>
+              </tr>
+            </thead>
 <tbody id="ruang-kelas-table-body">
               <tr>
                 <td colspan="7" class="py-12 text-center">
@@ -308,10 +333,12 @@
               <option value="klasifikasi">Penyegaran</option>
               <option value="lainnya">Lainnya</option>
             </select>
+            <p class="field-error" id="ruang-kelas-jenis-error"></p>
           </div>
           <div class="flex flex-col gap-1">
             <label class="font-label-md text-label-md font-semibold text-on-surface" for="ruang-kelas-capacity">Kapasitas</label>
             <input id="ruang-kelas-capacity" type="number" min="1" class="h-10 px-3 bg-surface-container-lowest text-on-surface font-body-md text-body-md rounded-lg shadow-sm focus:ring-2 focus:ring-primary focus:outline-none">
+            <p class="field-error" id="ruang-kelas-capacity-error"></p>
           </div>
         </div>
         <div class="flex justify-end gap-2 mt-4">

@@ -263,11 +263,11 @@
           <table>
             <thead>
               <tr>
-                <th style="width:48px"><input class="row-checkbox w-4 h-4 rounded text-primary focus:ring-0 cursor-pointer" type="checkbox"></th>
                 <th style="width:90px">Kode</th>
                 <th>Deskripsi</th>
                 <th>Inventaris</th>
                 <th>Kondisi</th>
+                <th>Tindakan</th>
                 <th>Aksi</th>
               </tr>
             </thead>
@@ -326,8 +326,13 @@
           </div>
         </div>
         <div class="flex flex-col gap-1">
-          <label class="font-label-md text-label-md font-semibold text-on-surface" for="kondisi-inventaris-catatan">Catatan</label>
+          <label class="font-label-md text-label-md font-semibold text-on-surface" for="kondisi-inventaris-catatan">Catatan *</label>
           <textarea id="kondisi-inventaris-catatan" rows="2" class="p-3 bg-surface-container-lowest text-on-surface font-body-md text-body-md rounded-lg shadow-sm focus:ring-2 focus:ring-primary focus:outline-none"></textarea>
+          <p class="field-error" id="kondisi-inventaris-catatan-error"></p>
+        </div>
+        <div class="flex flex-col gap-1">
+          <label class="font-label-md text-label-md font-semibold text-on-surface" for="kondisi-inventaris-action">Tindakan / Perbaikan</label>
+          <input id="kondisi-inventaris-action" type="text" class="h-10 px-3 bg-surface-container-lowest text-on-surface font-body-md text-body-md rounded-lg shadow-sm focus:ring-2 focus:ring-primary focus:outline-none">
         </div>
         <div class="flex flex-col gap-1">
           <label class="font-label-md text-label-md font-semibold text-on-surface" for="kondisi-inventaris-tanggal">Tanggal Pengamatan</label>

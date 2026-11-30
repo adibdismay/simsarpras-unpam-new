@@ -274,7 +274,7 @@
     </header>
 
     <main class="w-full pt-16 bg-surface" id="main-content" tabindex="-1"><div class="flex flex-col w-full">
-      <div id="not-found" class="hidden px-space-xl py-space-lg">
+      <div id="page-not-found" class="hidden px-space-xl py-space-lg">
         <div class="bg-surface-container-lowest rounded-xl shadow-sm p-space-lg flex flex-col items-center gap-3 text-center">
           <span class="material-symbols-outlined text-[48px] text-outline" aria-hidden="true">settings</span>
           <h1 class="font-headline-md text-headline-md font-bold text-on-surface tracking-tight">Pengaturan Sistem tidak ditemukan</h1>
@@ -286,7 +286,7 @@
         </div>
       </div>
 
-<div id="main-content" tabindex="-1"><div class="flex flex-col w-full">
+<div id="pengaturan-content"><div class="flex flex-col w-full">
       <div id="not-found" class="hidden px-space-xl py-space-lg">
         <div class="bg-surface-container-lowest rounded-xl shadow-sm p-space-lg flex flex-col items-center gap-3 text-center">
           <span class="material-symbols-outlined text-[48px] text-outline" aria-hidden="true">settings</span>
@@ -305,10 +305,6 @@
             <span class="material-symbols-outlined text-primary" aria-hidden="true">settings</span>
             <h1 class="font-headline-lg text-headline-lg font-bold text-on-surface tracking-tight">Pengaturan Sistem</h1>
           </div>
-          <button class="flex items-center gap-1.5 px-4 py-2 rounded-xl bg-primary text-on-primary hover:bg-primary-container font-label-md text-label-md font-bold transition-all shadow-md" id="btn-tambah" type="button">
-            <span class="material-symbols-outlined text-[18px]">add</span>
-            <span>Tambah Pengaturan</span>
-          </button>
         </div>
 
         <p class="font-body-sm text-body-sm text-on-surface-variant">Atur preferensi tampilan dan pengaturan sistem.</p>
@@ -324,14 +320,14 @@
                 <p class="font-label-md text-label-md font-semibold text-on-surface">Mode Gelap</p>
                 <p class="font-body-sm text-body-sm text-on-surface-variant">Aktifkan tampilan gelap untuk seluruh aplikasi.</p>
               </div>
-              <button class="toggle-switch bg-primary" type="button" aria-label="Aktifkan mode gelap"></button>
+              <button class="px-3 py-2 rounded-lg border border-outline text-label-md font-semibold" id="settings-dark-toggle" type="button" aria-pressed="false">Nonaktif</button>
             </div>
             <div class="flex items-center justify-between p-3 rounded-lg bg-surface-container">
               <div>
                 <p class="font-label-md text-label-md font-semibold text-on-surface">Notifikasi</p>
                 <p class="font-body-sm text-body-sm text-on-surface-variant">Aktivkan notifikasi peramban untuk update sistem.</p>
               </div>
-              <button class="toggle-switch bg-primary" type="button" aria-label="Aktifkan notifikasi"></button>
+              <button class="px-3 py-2 rounded-lg border border-outline text-label-md font-semibold" id="settings-notifications-toggle" type="button" aria-pressed="false">Nonaktif</button>
             </div>
           </div>
         </div>
@@ -391,36 +387,7 @@
     </div>
   </div>
 </div>
-<div id="sidebar-overlay" data-open="false" aria-hidden="true"></div>
-
-<footer id="app-footer">
-  <p class="font-semibold text-on-surface">SIMSARPRAS EDU • Universitas Pamulang</p>
-  <p>Milestone 5 — Pengaturan sistem.</p>
-  <p>Data disimpan pada localStorage peramban ini dan tidak terhubung ke server.</p>
-</footer>
-</div>
-
-<div id="pengaturan-delete-backdrop" class="modal-backdrop" hidden>
-  <div id="pengaturan-delete-panel" class="modal-sheet">
-    <div class="flex items-start gap-3 mb-3">
-      <span class="material-symbols-outlined text-error text-2xl mt-0.5" aria-hidden="true">warning</span>
-      <div>
-        <h3 class="font-headline-sm text-headline-sm font-bold text-on-surface">Hapus Pengaturan?</h3>
-        <p class="font-body-sm text-body-sm text-on-surface-variant mt-0.5">Pengaturan ini terkait dengan preferensi aplikasi. Penghapusan dapat mempengaruhi tampilan Anda.</p>
-      </div>
-    </div>
-    <div class="flex justify-end gap-2 mt-4">
-      <button type="button" class="px-4 py-2 rounded-xl bg-surface-container text-on-surface font-label-md text-label-md font-semibold hover:bg-surface-container-high transition-colors" id="pengaturan-delete-cancel">Batal</button>
-      <button type="button" class="px-4 py-2 rounded-xl bg-error text-on-error font-label-md text-label-md font-bold transition-all shadow-md" id="pengaturan-delete-confirm">Hapus</button>
-    </div>
-  </div>
-
-  <script src="assets/js/storage.js"></script>
-  <script src="assets/js/inventory-store.js"></script>
-  <script src="assets/js/pengaturan.js"></script>
-  
+<script src="assets/js/pengaturan.js"></script>
 <script src="assets/js/sidebar.js"></script>
 </body>
-</html>
-
 </html>

@@ -8,7 +8,7 @@
 
   // RBAC Check: only admin can manage data
   function canPerformAction() {
-    return Auth && Auth.canManageData() === true;
+    return typeof Auth !== 'undefined' && Auth.canManageData() === true;
   }
 
   // Guard function to block mahasiswa access
@@ -27,17 +27,16 @@
   const form = document.getElementById('kondisi-inventaris-form');
   const formCancel = document.getElementById('kondisi-inventaris-form-cancel');
   const formSubmit = document.getElementById('kondisi-inventaris-form-submit');
-  const kode = document.getElementById('kondisi-inventaris-kode');
+  const modalClose = document.getElementById('kondisi-inventaris-modal-close');
   const inventaris = document.getElementById('kondisi-inventaris-inventaris');
   const kondisi = document.getElementById('kondisi-inventaris-kondisi');
-  const deskripsi = document.getElementById('kondisi-inventaris-deskripsi');
+  const deskripsi = document.getElementById('kondisi-inventaris-catatan');
   const action = document.getElementById('kondisi-inventaris-action');
+  const tanggal = document.getElementById('kondisi-inventaris-tanggal');
   const inventorySelect = document.getElementById('kondisi-inventaris-inventaris');
-  const kodeError = document.getElementById('kondisi-inventaris-kode-error');
   const inventarisError = document.getElementById('kondisi-inventaris-inventaris-error');
   const kondisiError = document.getElementById('kondisi-inventaris-kondisi-error');
-  const deskripsiError = document.getElementById('kondisi-inventaris-deskripsi-error');
-  const actionError = document.getElementById('kondisi-inventaris-action-error');
+  const deskripsiError = document.getElementById('kondisi-inventaris-catatan-error');
   const deleteBackdrop = document.getElementById('kondisi-inventaris-delete-backdrop');
   const deleteCancel = document.getElementById('kondisi-inventaris-delete-cancel');
   const deleteConfirm = document.getElementById('kondisi-inventaris-delete-confirm');
@@ -47,6 +46,7 @@
   let currentEditId = null;
 
   function initForm(record) {
+    if (!requireAdmin()) return;
     modalBackdrop.hidden = false;
     isEditing = !!record;
     currentEditId = record ? record.id : null;
@@ -56,28 +56,26 @@
       formSubmit.textContent = 'Update';
       formSubmit.classList.remove('bg-primary');
       formSubmit.classList.add('bg-primary-container');
-      kode.value = record.id || '';
       inventaris.value = record.inventarisId || '';
       kondisi.value = record.kondisi || 'baik';
       deskripsi.value = record.deskripsi || '';
       action.value = record.action || '';
+      tanggal.value = record.tanggal || '';
     } else {
       modalTitle.textContent = 'Tambah Kondisi Inventaris';
       formSubmit.textContent = 'Simpan';
       formSubmit.classList.add('bg-primary');
       formSubmit.classList.remove('bg-primary-container');
-      kode.value = '';
       inventaris.value = '';
       kondisi.value = 'baik';
       deskripsi.value = '';
       action.value = '';
+      tanggal.value = new Date().toISOString().slice(0, 10);
     }
 
-    kodeError.textContent = '';
     inventarisError.textContent = '';
     kondisiError.textContent = '';
     deskripsiError.textContent = '';
-    actionError.textContent = '';
     inventaris.classList.remove('field-input-error');
     kondisi.classList.remove('field-input-error');
     deskripsi.classList.remove('field-input-error');
@@ -100,21 +98,13 @@
 
   function validateForm() {
     let valid = true;
-    kodeError.textContent = '';
     inventarisError.textContent = '';
     kondisiError.textContent = '';
     deskripsiError.textContent = '';
-    actionError.textContent = '';
-    kode.classList.remove('field-input-error');
     inventaris.classList.remove('field-input-error');
     kondisi.classList.remove('field-input-error');
     deskripsi.classList.remove('field-input-error');
 
-    if (!kode.value.trim()) {
-      kodeError.textContent = 'Kode wajib diisi';
-      kode.classList.add('field-input-error');
-      valid = false;
-    }
     if (!inventaris.value) {
       inventarisError.textContent = 'Inventaris wajib dipilih';
       inventaris.classList.add('field-input-error');
@@ -126,7 +116,7 @@
       valid = false;
     }
     if (!deskripsi.value.trim()) {
-      deskripsiError.textContent = 'Deskripsi wajib diisi';
+      deskripsiError.textContent = 'Catatan wajib diisi';
       deskripsi.classList.add('field-input-error');
       valid = false;
     }
@@ -164,49 +154,92 @@
       tr.dataset.id = kondisi.id;
 
       const inventarisName = MasterStore.getInventoryItemById(kondisi.inventarisId)?.nama || '-';
-      const kondisiLabel = kondisi.kondisi === 'buruk' ? 'Buruk' : kondisi.kondisi === 'rusak' ? 'Rusak' : 'Baik';
+      const conditionLabels = {
+        sempurna: 'Sempurna',
+        baik: 'Baik',
+        cukup: 'Cukup',
+        buruk: 'Buruk',
+        rusak: 'Rusak',
+        hilang: 'Hilang'
+      };
+      const kondisiLabel = conditionLabels[String(kondisi.kondisi || '').toLowerCase()] || 'Tidak diketahui';
 
-      tr.innerHTML = `
-        <td class="py-3 px-4 text-center"><input class="row-checkbox w-4 h-4 rounded text-primary focus:ring-0 cursor-pointer" type="checkbox"></td>
-        <td class="py-3 px-3 font-code-sm text-code-sm font-semibold text-primary">${kondisi.id || '-'}</td>
-        <td class="py-3 px-3">
-          <div class="flex items-center gap-3">
-            <div class="w-9 h-9 rounded-lg bg-surface-container flex items-center justify-center text-primary"><span class="material-symbols-outlined">fact_check</span></div>
-            <div><div class="font-label-md text-label-md font-semibold text-on-surface">${kondisi.deskripsi || '-'}</div></div>
-          </div>
-        </td>
-        <td class="py-3 px-3 text-on-surface-variant font-body-sm text-body-sm">${inventarisName}</td>
-        <td class="py-3 px-3">
-          <span class="badge">${kondisiLabel}</span>
-        </td>
-        <td class="py-3 px-3 text-on-surface-variant font-body-sm text-body-sm">${kondisi.action || '-'}</td>
-        <td class="py-3 px-4 text-center">
-          <div class="flex items-center justify-center gap-1">
-            <button class="p-1.5 rounded hover:bg-surface-container text-on-surface-variant hover:text-primary transition-colors" type="button" aria-label="Detail" onclick="kondisiInventaris.viewDetail('${kondisi.id}')">
-              <span class="material-symbols-outlined">visibility</span>
-            </button>
-            <button class="p-1.5 rounded hover:bg-surface-container text-primary hover:text-primary-container transition-colors" type="button" aria-label="Edit" onclick="kondisiInventaris.edit('${kondisi.id}')">
-              <span class="material-symbols-outlined">edit</span>
-            </button>
-            <button class="p-1.5 rounded hover:bg-surface-container text-error hover:text-error-container transition-colors" type="button" aria-label="Hapus" onclick="kondisiInventaris.confirmDelete('${kondisi.id}')">
-              <span class="material-symbols-outlined">delete</span>
-            </button>
-          </div>
-        </td>
-      `;
+      const codeCell = document.createElement('td');
+      codeCell.className = 'py-3 px-3 font-code-sm text-code-sm font-semibold text-primary';
+      codeCell.textContent = kondisi.id || '-';
+      tr.appendChild(codeCell);
+
+      const descriptionCell = document.createElement('td');
+      descriptionCell.className = 'py-3 px-3';
+      const descriptionRow = document.createElement('div');
+      descriptionRow.className = 'flex items-center gap-3';
+      const iconContainer = document.createElement('div');
+      iconContainer.className = 'w-9 h-9 rounded-lg bg-surface-container flex items-center justify-center text-primary';
+      const icon = document.createElement('span');
+      icon.className = 'material-symbols-outlined';
+      icon.textContent = 'fact_check';
+      iconContainer.appendChild(icon);
+      const descriptionText = document.createElement('div');
+      descriptionText.className = 'font-label-md text-label-md font-semibold text-on-surface';
+      descriptionText.textContent = kondisi.deskripsi || '-';
+      descriptionRow.append(iconContainer, descriptionText);
+      descriptionCell.appendChild(descriptionRow);
+      tr.appendChild(descriptionCell);
+
+      const inventoryCell = document.createElement('td');
+      inventoryCell.className = 'py-3 px-3 text-on-surface-variant font-body-sm text-body-sm';
+      inventoryCell.textContent = inventarisName;
+      tr.appendChild(inventoryCell);
+
+      const conditionCell = document.createElement('td');
+      conditionCell.className = 'py-3 px-3';
+      const conditionBadge = document.createElement('span');
+      conditionBadge.className = 'badge';
+      conditionBadge.textContent = kondisiLabel;
+      conditionCell.appendChild(conditionBadge);
+      tr.appendChild(conditionCell);
+
+      const actionCell = document.createElement('td');
+      actionCell.className = 'py-3 px-3 text-on-surface-variant font-body-sm text-body-sm';
+      actionCell.textContent = kondisi.action || '-';
+      tr.appendChild(actionCell);
+
+      const buttonsCell = document.createElement('td');
+      buttonsCell.className = 'py-3 px-4 text-center';
+      const buttons = document.createElement('div');
+      buttons.className = 'flex items-center justify-center gap-1';
+      [
+        ['detail', 'Detail', 'visibility', 'text-on-surface-variant hover:text-primary'],
+        ['edit', 'Edit', 'edit', 'text-primary hover:text-primary-container'],
+        ['delete', 'Hapus', 'delete', 'text-error hover:text-error-container']
+      ].forEach(([actionName, label, iconName, colorClass]) => {
+        const button = document.createElement('button');
+        button.className = `p-1.5 rounded hover:bg-surface-container ${colorClass} transition-colors`;
+        button.type = 'button';
+        button.setAttribute('aria-label', label);
+        button.dataset.action = actionName;
+        button.dataset.id = String(kondisi.id);
+        const buttonIcon = document.createElement('span');
+        buttonIcon.className = 'material-symbols-outlined';
+        buttonIcon.textContent = iconName;
+        button.appendChild(buttonIcon);
+        buttons.appendChild(button);
+      });
+      buttonsCell.appendChild(buttons);
+      tr.appendChild(buttonsCell);
       tableBody.appendChild(tr);
     });
   }
 
   function confirmDelete(id) {
-    if (!confirm('Hapus catatan kondisi inventaris ini?')) return;
+    if (!requireAdmin()) return;
     deleteTargetId = id;
     deleteBackdrop.hidden = false;
     deleteConfirm.focus();
   }
 
   function handleDeleteConfirm() {
-    if (!deleteTargetId) return;
+    if (!deleteTargetId || !requireAdmin()) return;
     deleteConfirm.disabled = true;
 
     const result = MasterStore.deleteKondisiInventaris(deleteTargetId);
@@ -225,14 +258,15 @@
   }
 
   function saveForm() {
-    if (!validateForm()) return;
+    if (!requireAdmin() || !validateForm()) return;
 
     const data = {
-      id: kode.value.trim(),
+      id: isEditing ? currentEditId : generateConditionId(),
       inventarisId: inventaris.value,
       kondisi: kondisi.value,
       deskripsi: deskripsi.value.trim(),
-      action: action.value.trim() || null
+      action: action.value.trim() || null,
+      tanggal: tanggal.value || null
     };
 
     if (isEditing && currentEditId) {
@@ -255,6 +289,14 @@
     }
   }
 
+  function generateConditionId() {
+    let id;
+    do {
+      id = `kondisi-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
+    } while (MasterStore.getKondisiInventarisById(id));
+    return id;
+  }
+
   function edit(id) {
     const kondisi = MasterStore.getKondisiInventarisById(id);
     if (kondisi) {
@@ -266,25 +308,36 @@
     const kondisi = MasterStore.getKondisiInventarisById(id);
     if (kondisi) {
       const inventarisName = MasterStore.getInventoryItemById(kondisi.inventarisId)?.nama || '-';
-      alert(`Kondisi Inventaris: ${kondisi.deskripsi}\nInventaris: ${inventarisName}\nKondisi: ${kondisi.kondisi}\nAksi: ${kondisi.action || '-'}`);
+      alert(`Kondisi Inventaris: ${kondisi.deskripsi}\nInventaris: ${inventarisName}\nKondisi: ${kondisi.kondisi}\nAksi: ${kondisi.action || '-'}\nTanggal: ${kondisi.tanggal || '-'}`);
     }
+  }
+
+  function closeForm() {
+    modalBackdrop.hidden = true;
+    form.reset();
+    isEditing = false;
+    currentEditId = null;
   }
 
   function initEvents() {
     btnTambah.addEventListener('click', () => initForm(null));
 
-    formSubmit.addEventListener('click', () => {});
     form.addEventListener('submit', (e) => {
       e.preventDefault();
       saveForm();
     });
 
-    formCancel.addEventListener('click', () => {
-      modalBackdrop.hidden = true;
-      form.reset();
-      isEditing = false;
-      currentEditId = null;
+    tableBody.addEventListener('click', (event) => {
+      const button = event.target.closest('button[data-action]');
+      if (!button || !tableBody.contains(button)) return;
+      const id = button.dataset.id;
+      if (button.dataset.action === 'detail') viewDetail(id);
+      else if (button.dataset.action === 'edit') edit(id);
+      else if (button.dataset.action === 'delete') confirmDelete(id);
     });
+
+    formCancel.addEventListener('click', closeForm);
+    modalClose.addEventListener('click', closeForm);
 
     deleteCancel.addEventListener('click', () => {
       deleteBackdrop.hidden = true;
@@ -315,6 +368,6 @@
   }
 
   if (typeof global !== 'undefined') {
-    global.kondisiInventaris = { loadData, confirmDelete, handleDeleteConfirm };
+    global.kondisiInventaris = { loadData, viewDetail, edit, confirmDelete, handleDeleteConfirm };
   }
 })(typeof globalThis !== 'undefined' ? globalThis : this);

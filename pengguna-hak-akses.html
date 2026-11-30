@@ -274,7 +274,7 @@
     </header>
 
     <main class="w-full pt-16 bg-surface" id="main-content" tabindex="-1"><div class="flex flex-col w-full">
-      <div id="not-found" class="hidden px-space-xl py-space-lg">
+      <div id="page-not-found" class="hidden px-space-xl py-space-lg">
         <div class="bg-surface-container-lowest rounded-xl shadow-sm p-space-lg flex flex-col items-center gap-3 text-center">
           <span class="material-symbols-outlined text-[48px] text-outline" aria-hidden="true">manage_accounts</span>
           <h1 class="font-headline-md text-headline-md font-bold text-on-surface tracking-tight">Pengguna & Hak Akses tidak ditemukan</h1>
@@ -286,7 +286,7 @@
         </div>
       </div>
 
-<div id="main-content" tabindex="-1"><div class="flex flex-col w-full">
+<div id="pengguna-content"><div class="flex flex-col w-full">
       <div id="not-found" class="hidden px-space-xl py-space-lg">
         <div class="bg-surface-container-lowest rounded-xl shadow-sm p-space-lg flex flex-col items-center gap-3 text-center">
           <span class="material-symbols-outlined text-[48px] text-outline" aria-hidden="true">manage_accounts</span>
@@ -320,14 +320,16 @@
                 <th style="width:48px"><input class="row-checkbox w-4 h-4 rounded text-primary focus:ring-0 cursor-pointer" type="checkbox"></th>
                 <th style="width:90px">Kode</th>
                 <th>Nama</th>
+                <th>Username</th>
                 <th>Role</th>
                 <th>Gedung</th>
-                <th style="width:110px">Aksi</th>
+                <th>Status</th>
+                <th style="width:130px">Aksi</th>
               </tr>
             </thead>
             <tbody id="pengguna-table-body">
               <tr>
-                <td colspan="6" class="py-12 text-center">
+                <td colspan="8" class="py-12 text-center">
                   <div class="flex flex-col items-center gap-3">
                     <span class="material-symbols-outlined text-[48px] text-outline">manage_accounts</span>
                     <p class="font-label-lg text-label-lg text-on-surface-variant">Belum ada Pengguna</p>
@@ -377,8 +379,8 @@
               <option value="staff">Staff</option>
               <option value="pengguna">Pengguna</option>
             </select>
-          </select>
           <p class="field-error" id="pengguna-hak-akses-role-error"></p>
+        </div>
         </div>
         <div class="flex flex-col gap-1">
           <label class="font-label-md text-label-md font-semibold text-on-surface" for="pengguna-hak-akses-kantor">Gedung *</label>
@@ -387,6 +389,11 @@
           </select>
           <p class="field-error" id="pengguna-hak-akses-kantor-error"></p>
         </div>
+      </div>
+      <div class="flex flex-col gap-1 mt-3">
+        <label class="font-label-md text-label-md font-semibold text-on-surface" for="pengguna-hak-akses-hak">Hak Akses</label>
+        <input id="pengguna-hak-akses-hak" type="text" class="h-10 px-3 bg-surface-container-lowest text-on-surface font-body-md text-body-md rounded-lg shadow-sm focus:ring-2 focus:ring-primary focus:outline-none" placeholder="Contoh: master_crud">
+        <p class="field-error" id="pengguna-hak-akses-hak-error"></p>
       </div>
       <div class="flex flex-col gap-1 mt-3">
         <label class="font-label-md text-label-md font-semibold text-on-surface" for="pengguna-hak-akses-status">Status *</label>
@@ -400,12 +407,20 @@
         <button type="button" class="px-4 py-2 rounded-xl bg-surface-container text-on-surface font-label-md text-label-md font-semibold hover:bg-surface-container-high transition-colors" id="pengguna-hak-akses-form-cancel">Batal</button>
         <button type="submit" class="px-4 py-2 rounded-xl bg-primary text-on-primary hover:bg-primary-container font-label-md text-label-md font-bold transition-all shadow-md disabled:opacity-60" id="pengguna-hak-akses-form-submit">Simpan</button>
       </div>
-    </div>
   </form>
 </div>
+</div>
 
-<div id="penq</a>
-
+<div id="pengguna-hak-akses-delete-backdrop" class="modal-backdrop" hidden>
+  <div class="modal-sheet" role="dialog" aria-modal="true" aria-labelledby="pengguna-delete-title">
+    <h2 id="pengguna-delete-title" class="font-headline-md text-headline-md font-bold text-on-surface">Hapus Pengguna?</h2>
+    <p class="font-body-md text-on-surface-variant mt-2">Tindakan ini tidak dapat dibatalkan.</p>
+    <div class="flex justify-end gap-2 mt-5">
+      <button type="button" class="px-4 py-2 rounded-xl bg-surface-container text-on-surface" id="pengguna-hak-akses-delete-cancel">Batal</button>
+      <button type="button" class="px-4 py-2 rounded-xl bg-error text-on-error" id="pengguna-hak-akses-delete-confirm">Hapus</button>
+    </div>
+  </div>
+</div>
 
 <script src="assets/js/storage.js"></script>
 <script src="assets/js/inventory-store.js"></script>
@@ -413,6 +428,4 @@
 
 <script src="assets/js/sidebar.js"></script>
 </body>
-</html>
-
 </html>

@@ -306,17 +306,18 @@
           <table>
             <thead>
               <tr>
-                <th style="width:48px"><input class="row-checkbox w-4 h-4 rounded text-primary focus:ring-0 cursor-pointer" type="checkbox"></th>
+                <th style="width:48px"><input class="row-checkbox w-4 h-4 rounded text-primary focus:ring-0 cursor-pointer" type="checkbox" aria-label="Pilih semua laboratorium"></th>
                 <th style="width:90px">Kode</th>
                 <th>Nama</th>
                 <th>Gedung</th>
-                <th>Jenis & Kapasitas</th>
+                <th>Jenis</th>
+                <th>Kapasitas</th>
                 <th style="width:130px">Aksi</th>
               </tr>
             </thead>
             <tbody id="laboratorium-table-body">
               <tr>
-                <td colspan="6" class="py-12 text-center">
+                <td colspan="7" class="py-12 text-center">
                   <div class="flex flex-col items-center gap-3">
                     <span class="material-symbols-outlined text-[48px] text-outline">science</span>
                     <p class="font-label-lg text-label-lg text-on-surface-variant">Belum ada Laboratorium</p>
@@ -384,6 +385,7 @@
           <div class="flex flex-col gap-1">
             <label class="font-label-md text-label-md font-semibold text-on-surface" for="laboratorium-capacity">Kapasitas</label>
             <input id="laboratorium-capacity" type="number" min="1" class="h-10 px-3 bg-surface-container-lowest text-on-surface font-body-md text-body-md rounded-lg shadow-sm focus:ring-2 focus:ring-primary focus:outline-none">
+            <p class="field-error" id="laboratorium-capacity-error"></p>
           </div>
         </div>
         <div class="flex justify-end gap-2 mt-4">
@@ -394,12 +396,20 @@
     </form>
   </div>
 </div>
+<div id="laboratorium-delete-backdrop" class="modal-backdrop" hidden>
+  <div id="laboratorium-delete-panel" class="modal-sheet" role="dialog" aria-modal="true" aria-labelledby="laboratorium-delete-title">
+    <h2 id="laboratorium-delete-title" class="font-headline-md text-headline-md font-bold text-on-surface">Hapus Laboratorium?</h2>
+    <p class="font-body-md text-body-md text-on-surface-variant mt-2">Tindakan ini tidak dapat dibatalkan.</p>
+    <div class="flex justify-end gap-2 mt-5">
+      <button type="button" class="px-4 py-2 rounded-xl bg-surface-container text-on-surface font-label-md font-semibold" id="laboratorium-delete-cancel">Batal</button>
+      <button type="button" class="px-4 py-2 rounded-xl bg-error text-on-error font-label-md font-semibold" id="laboratorium-delete-confirm">Hapus</button>
+    </div>
+  </div>
+</div>
 <script src="assets/js/storage.js"></script>
   <script src="assets/js/inventory-store.js"></script>
   <script src="assets/js/laboratorium.js"></script>
 
 <script src="assets/js/sidebar.js"></script>
 </body>
-</html>
-
 </html>

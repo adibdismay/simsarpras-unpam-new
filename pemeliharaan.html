@@ -245,8 +245,8 @@
         </div>
       </div>
 
-<div id="main-content" tabindex="-1"><div class="flex flex-col w-full">
-      <div id="not-found" class="hidden px-space-xl py-space-lg">
+<div id="pemeliharaan-content"><div class="flex flex-col w-full">
+      <div id="pemeliharaan-not-found" class="hidden px-space-xl py-space-lg">
         <div class="bg-surface-container-lowest rounded-xl shadow-sm p-space-lg flex flex-col items-center gap-3 text-center">
           <span class="material-symbols-outlined text-[48px] text-outline" aria-hidden="true">build</span>
           <h1 class="font-headline-md text-headline-md font-bold text-on-surface tracking-tight">Pemeliharaan tidak ditemukan</h1>
@@ -278,15 +278,16 @@
               <tr>
                 <th style="width:48px"><input class="row-checkbox w-4 h-4 rounded text-primary focus:ring-0 cursor-pointer" type="checkbox"></th>
                 <th style="width:90px">Kode</th>
-                <th>Nama</th>
-                <th>Gedung</th>
-                <th>Tanggal & Biaya</th>
+                <th>Deskripsi</th>
+                <th>Inventaris</th>
+                <th>Tanggal</th>
+                <th>Status</th>
                 <th style="width:130px">Aksi</th>
               </tr>
             </thead>
             <tbody id="pemeliharaan-table-body">
               <tr>
-                <td colspan="6" class="py-12 text-center">
+                <td colspan="7" class="py-12 text-center">
                   <div class="flex flex-col items-center gap-3">
                     <span class="material-symbols-outlined text-[48px] text-outline">build</span>
                     <p class="font-label-lg text-label-lg text-on-surface-variant">Belum ada Pemeliharaan</p>
@@ -308,6 +309,65 @@
   <p>Milestone 5 — Manajemen pemeliharaan aset.</p>
   <p>Data disimpan pada localStorage peramban ini dan tidak terhubung ke server.</p>
 </footer>
+</div>
+
+<div id="pemeliharaan-modal-backdrop" class="modal-backdrop" hidden>
+  <div class="modal-sheet" role="dialog" aria-modal="true" aria-labelledby="pemeliharaan-modal-title">
+    <div class="flex items-center justify-between mb-4">
+      <h2 id="pemeliharaan-modal-title" class="font-headline-md text-headline-md font-bold text-on-surface">Tambah Pemeliharaan</h2>
+      <button type="button" class="p-1 rounded hover:bg-surface-container text-on-surface-variant" id="pemeliharaan-modal-close" aria-label="Tutup modal"><span class="material-symbols-outlined">close</span></button>
+    </div>
+    <form id="pemeliharaan-form" novalidate>
+      <div class="space-y-3">
+        <div class="flex flex-col gap-1">
+          <label for="pemeliharaan-inventaris">Inventaris *</label>
+          <select id="pemeliharaan-inventaris" required><option value="">Pilih inventaris</option></select>
+          <p class="field-error" id="pemeliharaan-inventaris-error"></p>
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div class="flex flex-col gap-1">
+            <label for="pemeliharaan-tanggal">Tanggal *</label>
+            <input id="pemeliharaan-tanggal" type="date" required>
+            <p class="field-error" id="pemeliharaan-tanggal-error"></p>
+          </div>
+          <div class="flex flex-col gap-1">
+            <label for="pemeliharaan-jenis">Jenis *</label>
+            <select id="pemeliharaan-jenis" required>
+              <option value="preventif">Preventif</option>
+              <option value="korektif">Korektif</option>
+              <option value="routine">Rutin</option>
+            </select>
+            <p class="field-error" id="pemeliharaan-jenis-error"></p>
+          </div>
+        </div>
+        <div class="flex flex-col gap-1">
+          <label for="pemeliharaan-deskripsi">Deskripsi *</label>
+          <textarea id="pemeliharaan-deskripsi" rows="3" required></textarea>
+          <p class="field-error" id="pemeliharaan-deskripsi-error"></p>
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div class="flex flex-col gap-1">
+            <label for="pemeliharaan-biaya">Biaya</label>
+            <input id="pemeliharaan-biaya" type="number" min="0" step="1">
+            <p class="field-error" id="pemeliharaan-biaya-error"></p>
+          </div>
+          <div class="flex flex-col gap-1">
+            <label for="pemeliharaan-status">Status *</label>
+            <select id="pemeliharaan-status" required>
+              <option value="belum">Belum Selesai</option>
+              <option value="sedang">Sedang Berlangsung</option>
+              <option value="selesai">Selesai</option>
+            </select>
+            <p class="field-error" id="pemeliharaan-status-error"></p>
+          </div>
+        </div>
+        <div class="flex justify-end gap-2 mt-4">
+          <button type="button" class="px-4 py-2 rounded-xl bg-surface-container text-on-surface" id="pemeliharaan-form-cancel">Batal</button>
+          <button type="submit" class="px-4 py-2 rounded-xl bg-primary text-on-primary" id="pemeliharaan-form-submit">Simpan</button>
+        </div>
+      </div>
+    </form>
+  </div>
 </div>
 
 <div id="pemeliharaan-delete-backdrop" class="modal-backdrop" hidden>
@@ -332,6 +392,4 @@
 
 <script src="assets/js/sidebar.js"></script>
 </body>
-</html>
-
 </html>

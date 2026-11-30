@@ -30,6 +30,14 @@
   let deleteError;
   let deleteCancelBtn;
   let deleteConfirmBtn;
+  let pageSizeSelect;
+  let pagePrevButton;
+  let pageNextButton;
+  let pageInfo;
+  let currentPage = 1;
+  let pageSize = 10;
+  let currentData = [];
+  const selectedIds = new Set();
 
   // State modal hapus
   let deleteTargetId = null;
@@ -60,6 +68,10 @@
     deleteError = document.getElementById('delete-error');
     deleteCancelBtn = document.getElementById('delete-cancel');
     deleteConfirmBtn = document.getElementById('delete-confirm');
+    pageSizeSelect = document.getElementById('page-size');
+    pagePrevButton = document.getElementById('page-prev');
+    pageNextButton = document.getElementById('page-next');
+    pageInfo = document.getElementById('page-info');
   }
 
   /**
@@ -101,7 +113,7 @@
 
     tr.innerHTML = `
       <td class="py-3 px-4 text-center">
-        <input class="row-checkbox w-4 h-4 rounded text-primary focus:ring-0 cursor-pointer" type="checkbox" aria-label="Pilih ${item.kode}">
+        <input class="row-checkbox w-4 h-4 rounded text-primary focus:ring-0 cursor-pointer" type="checkbox" data-id="${item.id}" aria-label="Pilih ${item.kode}">
       </td>
       <td class="py-3 px-3 font-code-sm text-code-sm font-semibold text-primary"></td>
       <td class="py-3 px-3">
@@ -189,10 +201,16 @@
       return;
     }
 
+    currentData = Array.isArray(data) ? data : [];
+    const totalPages = Math.max(1, Math.ceil(currentData.length / pageSize));
+    currentPage = Math.min(Math.max(currentPage, 1), totalPages);
+    const startIndex = (currentPage - 1) * pageSize;
+    const pageData = currentData.slice(startIndex, startIndex + pageSize);
+
     // Hapus konten lama
     tbody.innerHTML = '';
 
-    if (!data || data.length === 0) {
+    if (currentData.length === 0) {
       // Tampilkan pesan kosong
       const tr = document.createElement('tr');
       tr.innerHTML = `
@@ -205,18 +223,20 @@
         </td>
       `;
       tbody.appendChild(tr);
-      updateResultCount(0);
+      updateResultCount(0, 0, 0);
+      updatePagination(totalPages);
       updateSelection();
       return;
     }
 
     // Render setiap baris
-    data.forEach(item => {
+    pageData.forEach(item => {
       const row = renderRow(item);
       tbody.appendChild(row);
     });
 
-    updateResultCount(data.length);
+    updateResultCount(currentData.length, startIndex + 1, startIndex + pageData.length);
+    updatePagination(totalPages);
 
     // Pasang ulang event listener checkbox
     attachCheckboxListeners();
@@ -228,21 +248,37 @@
   /**
    * Update jumlah hasil
    */
-  function updateResultCount(count) {
+  function updateResultCount(count, start, end) {
     const total = typeof InventoryStore !== 'undefined' ? InventoryStore.getAll().length : count;
     if (resultCountElement) {
-      resultCountElement.textContent = `Menampilkan ${count} dari ${total} baris`;
+      resultCountElement.textContent = count
+        ? `Menampilkan ${start}-${end} dari ${count} hasil (${total} total)`
+        : `Menampilkan 0 hasil (${total} total)`;
     }
+  }
+
+  function updatePagination(totalPages) {
+    if (pageInfo) pageInfo.textContent = `Halaman ${currentPage} dari ${totalPages}`;
+    if (pagePrevButton) pagePrevButton.disabled = currentPage <= 1;
+    if (pageNextButton) pageNextButton.disabled = currentPage >= totalPages;
+  }
+
+  function goToPage(page) {
+    const requestedPage = Number(page);
+    if (!Number.isInteger(requestedPage)) return;
+    const totalPages = Math.max(1, Math.ceil(currentData.length / pageSize));
+    currentPage = Math.min(Math.max(requestedPage, 1), totalPages);
+    renderTable(currentData);
   }
 
   /**
    * Perbarui status seleksi: bulk-bar, counter, dan select-all.
    */
   function updateSelection() {
-    const checkboxes = Array.from(document.querySelectorAll('.row-checkbox'));
+    const checkboxes = Array.from(tbody ? tbody.querySelectorAll('.row-checkbox') : []);
     const visible = checkboxes.filter(cb => !cb.closest('tr').hidden);
     const checked = visible.filter(cb => cb.checked);
-    const count = checked.length;
+    const count = selectedIds.size;
 
     if (bulkBar) bulkBar.classList.toggle('hidden', count === 0);
     if (selectedCountBadge) selectedCountBadge.textContent = count;
@@ -250,8 +286,8 @@
     if (footerSelectedCount) footerSelectedCount.textContent = count + ' item terpilih';
 
     if (selectAllCheckbox) {
-      selectAllCheckbox.checked = visible.length > 0 && count === visible.length;
-      selectAllCheckbox.indeterminate = count > 0 && count < visible.length;
+      selectAllCheckbox.checked = visible.length > 0 && checked.length === visible.length;
+      selectAllCheckbox.indeterminate = checked.length > 0 && checked.length < visible.length;
       selectAllCheckbox.disabled = visible.length === 0;
     }
   }
@@ -309,6 +345,7 @@
     const result = InventoryStore.remove(deleteTargetId);
 
     if (result && result.success) {
+      selectedIds.delete(deleteTargetId);
       const triggerBeforeClose = deleteTrigger;
       deleteBackdrop.hidden = true;
       deleteTargetId = null;
@@ -350,11 +387,8 @@
     if (searchTerm) {
       filtered = filtered.filter(item => {
         return (
-          (item.kode && item.kode.toLowerCase().includes(searchTerm)) ||
-          (item.nama && item.nama.toLowerCase().includes(searchTerm)) ||
-          (item.deskripsi && item.deskripsi.toLowerCase().includes(searchTerm)) ||
-          (item.kategori && item.kategori.toLowerCase().includes(searchTerm)) ||
-          (item.lokasi && item.lokasi.toLowerCase().includes(searchTerm))
+          [item.kode, item.nama, item.deskripsi, item.kategori, item.lokasi]
+            .some(value => String(value || '').toLowerCase().includes(searchTerm))
         );
       });
     }
@@ -388,6 +422,7 @@
       searchClear.classList.toggle('hidden', searchTerm.length === 0);
     }
 
+    currentPage = 1;
     renderTable(filtered);
   }
 
@@ -410,9 +445,13 @@
    */
   function attachCheckboxListeners() {
     // Individual checkboxes
-    const checkboxes = document.querySelectorAll('.row-checkbox');
+    const checkboxes = tbody ? tbody.querySelectorAll('.row-checkbox') : [];
     checkboxes.forEach(cb => {
+      cb.checked = selectedIds.has(Number(cb.dataset.id));
       cb.addEventListener('change', function() {
+        const id = Number(cb.dataset.id);
+        if (cb.checked) selectedIds.add(id);
+        else selectedIds.delete(id);
         updateSelection();
       });
     });
@@ -446,10 +485,13 @@
     // Select all (dipasang sekali; elemen statis di thead)
     if (selectAllCheckbox) {
       selectAllCheckbox.addEventListener('change', function() {
-        const checkboxes = Array.from(document.querySelectorAll('.row-checkbox'));
+        const checkboxes = Array.from(tbody ? tbody.querySelectorAll('.row-checkbox') : []);
         checkboxes.forEach(cb => {
           if (!cb.closest('tr').hidden) {
             cb.checked = this.checked;
+            const id = Number(cb.dataset.id);
+            if (cb.checked) selectedIds.add(id);
+            else selectedIds.delete(id);
           }
         });
         updateSelection();
@@ -485,6 +527,13 @@
         if (event.target === deleteBackdrop) closeDeleteModal();
       });
     }
+    if (pagePrevButton) pagePrevButton.addEventListener('click', () => goToPage(currentPage - 1));
+    if (pageNextButton) pageNextButton.addEventListener('click', () => goToPage(currentPage + 1));
+    if (pageSizeSelect) pageSizeSelect.addEventListener('change', () => {
+      pageSize = Number(pageSizeSelect.value) || 10;
+      currentPage = 1;
+      renderTable(currentData);
+    });
     document.addEventListener('keydown', function(event) {
       if (!deleteBackdrop || deleteBackdrop.hidden) return;
       if (event.key === 'Escape') {
@@ -571,7 +620,8 @@
     window.DataInventaris = {
       renderTable,
       filterData,
-      resetFilters
+      resetFilters,
+      goToPage
     };
   }
 })();

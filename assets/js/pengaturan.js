@@ -1,110 +1,71 @@
-/**
- * SIMSARPRAS EDU - Pengaturan System Module
- * Milestone 5 - Admin & Configuration
- */
-
-(function(global) {
+(function() {
   'use strict';
 
-  const modalBackdrop = document.getElementById('pengaturan-modal-backdrop');
-  const modalTitle = document.getElementById('pengaturan-modal-title');
-  const form = document.getElementById('pengaturan-form');
-  const formCancel = document.getElementById('pengaturan-form-cancel');
-  const formSubmit = document.getElementById('pengaturan-form-submit');
-  const key = document.getElementById('pengaturan-key');
-  const value = document.getElementById('pengaturan-value');
-  const keyError = document.getElementById('pengaturan-key-error');
-  const valueError = document.getElementById('pengaturan-value-error');
+  const themeToggle = document.getElementById('settings-dark-toggle');
+  const notificationsToggle = document.getElementById('settings-notifications-toggle');
+  const NOTIFICATIONS_KEY = 'simsarpras.notifications.v1';
 
-  let isEditing = false;
-  let currentEditKey = null;
-
-  function initForm() {
-    modalBackdrop.hidden = false;
-    isEditing = false;
-    currentEditKey = null;
-    modalTitle.textContent = 'Tambah Pengaturan';
-    formSubmit.textContent = 'Simpan';
-    formSubmit.classList.add('bg-primary');
-    formSubmit.classList.remove('bg-primary-container');
-    key.value = '';
-    value.value = '';
-    keyError.textContent = '';
-    valueError.textContent = '';
-    key.classList.remove('field-input-error');
-    value.classList.remove('field-input-error');
+  function updateToggle(button, enabled, label) {
+    button.textContent = enabled ? 'Aktif' : 'Nonaktif';
+    button.setAttribute('aria-pressed', String(enabled));
+    button.setAttribute('aria-label', `${label}: ${enabled ? 'aktif' : 'nonaktif'}`);
+    button.classList.toggle('bg-primary', enabled);
+    button.classList.toggle('text-on-primary', enabled);
   }
 
-  function validateForm() {
-    let valid = true;
-    keyError.textContent = '';
-    valueError.textContent = '';
-    key.classList.remove('field-input-error');
-    value.classList.remove('field-input-error');
-
-    const keyTrim = key.value.trim();
-
-    if (!keyTrim) {
-      keyError.textContent = 'Kunci wajib diisi';
-      key.classList.add('field-input-error');
-      valid = false;
-    } else if (/[^a-zA-Z0-9_-]/.test(keyTrim)) {
-      keyError.textContent = 'Hanya huruf, angka, underscore, dan dash yang diperbolehkan';
-      key.classList.add('field-input-error');
-      valid = false;
-    }
-
-    if (value.value.trim() === '') {
-      valueError.textContent = 'Nilai wajib diisi';
-      value.classList.add('field-input-error');
-      valid = false;
-    }
-    return valid;
+  function syncTheme() {
+    updateToggle(themeToggle, Theme.isDark(), 'Mode gelap');
   }
 
-  function saveForm() {
-    if (!validateForm()) return;
-
-    const keyTrim = key.value.trim();
-    const valueTrim = value.value.trim();
-
-    const result = ConfigStore.setSetting(keyTrim, valueTrim);
-
-    if (result.success) {
-      modalBackdrop.hidden = true;
-      form.reset();
-      location.reload();
-    } else {
-      alert('Gagal menyimpan: ' + (result.errors ? result.errors.join('. ') : 'Unknown error'));
+  function syncNotifications() {
+    let enabled = false;
+    try {
+      enabled = localStorage.getItem(NOTIFICATIONS_KEY) === 'true'
+        && ('Notification' in window)
+        && Notification.permission === 'granted';
+    } catch (error) {
+      console.error('Gagal membaca preferensi notifikasi:', error);
     }
+    updateToggle(notificationsToggle, enabled, 'Notifikasi');
   }
 
-  function initEvents() {
-    formSubmit.addEventListener('click', () => {});
-    form.addEventListener('submit', (e) => {
-      e.preventDefault();
-      saveForm();
-    });
+  async function toggleNotifications() {
+    if (!('Notification' in window)) {
+      alert('Notifikasi tidak didukung oleh peramban ini.');
+      return;
+    }
 
-    formCancel.addEventListener('click', () => {
-      modalBackdrop.hidden = true;
-      form.reset();
-      isEditing = false;
-      currentEditKey = null;
-    });
+    let enabled = Notification.permission === 'granted';
+    if (!enabled && Notification.permission === 'default') {
+      enabled = await Notification.requestPermission() === 'granted';
+    }
+    if (!enabled && Notification.permission === 'denied') {
+      alert('Izin notifikasi diblokir. Ubah izin situs melalui pengaturan peramban.');
+    }
+
+    try {
+      localStorage.setItem(NOTIFICATIONS_KEY, String(enabled));
+    } catch (error) {
+      console.error('Gagal menyimpan preferensi notifikasi:', error);
+      alert('Preferensi notifikasi tidak dapat disimpan.');
+    }
+    syncNotifications();
   }
 
   function initialize() {
-    try {
-      if (typeof ConfigStore === 'undefined') {
-        console.error('ConfigStore tidak ditemukan.');
-        return;
-      }
-      initEvents();
-      console.log('Pengaturan management module ready');
-    } catch (error) {
-      console.error('Error saat inisialisasi:', error);
+    if (typeof Theme === 'undefined') {
+      console.error('Theme tidak ditemukan.');
+      return;
     }
+
+    syncTheme();
+    syncNotifications();
+    themeToggle.addEventListener('click', () => {
+      Theme.toggle();
+      syncTheme();
+    });
+    notificationsToggle.addEventListener('click', toggleNotifications);
+    window.addEventListener('themechange', syncTheme);
   }
 
   if (document.readyState === 'loading') {
@@ -112,8 +73,4 @@
   } else {
     initialize();
   }
-
-  if (typeof global !== 'undefined') {
-    global.pengaturan = { initForm, saveForm };
-  }
-})(typeof globalThis !== 'undefined' ? globalThis : this);
+})();

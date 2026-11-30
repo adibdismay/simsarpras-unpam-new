@@ -37,8 +37,12 @@
       gedungSelect.addEventListener('change', function() {
         const gedung = this.value;
         const ruangan = ruanganSelect ? ruanganSelect.value : '';
+        loadRuanganOptions(gedung);
+        if (ruanganSelect && !Array.from(ruanganSelect.options).some(option => option.value === ruangan)) {
+          ruanganSelect.value = '';
+        }
         if (lokasiInput && gedung && ruangan) {
-          lokasiInput.value = `${gedung} - ${ruangan}`;
+          lokasiInput.value = `${gedung} - ${ruanganSelect && ruanganSelect.value ? ruanganSelect.value : ''}`.replace(/ - $/, '');
         } else if (lokasiInput && gedung) {
           lokasiInput.value = gedung;
         }
@@ -73,7 +77,7 @@
 
     buildings.forEach(building => {
       const option = document.createElement('option');
-      option.value = building.id;
+      option.value = building.name;
       option.textContent = building.name || `Gedung ${building.id}`;
       select.appendChild(option);
     });
@@ -83,49 +87,29 @@
   }
 
   // Load ruangan options into the inventory form
-  function loadRuanganOptions() {
+  function loadRuanganOptions(selectedBuilding = '') {
     const select = document.getElementById('f-ruangan');
     if (!select) return;
 
     const buildings = MasterStore.getBuildings();
     const rooms = MasterStore.getRooms();
 
-    // Build a map of room names by building
-    const roomNamesByBuilding = {};
-    if (buildings && typeof buildings.find === 'function') {
-      buildings.forEach(building => {
-        roomNamesByBuilding[building.id] = [];
-      });
-    }
-
-    rooms.forEach(room => {
-      const buildingId = room.buildingId;
-      if (roomNamesByBuilding[buildingId] !== undefined) {
-        roomNamesByBuilding[buildingId].push(room.name);
-      }
-    });
-
     // Clear existing options
     const currentValue = select.value;
-    const currentBuilding = select.dataset.building;
     select.innerHTML = '<option value="">Pilih ruangan</option>';
 
-    // Add options for buildings that exist
-    buildings.forEach(building => {
-      const roomsForBuilding = roomNamesByBuilding[building.id] || [];
-      roomsForBuilding.forEach(roomName => {
+    const selectedBuildingId = buildings.find(building => building.name === selectedBuilding)?.id;
+    rooms
+      .filter(room => !selectedBuildingId || room.buildingId === selectedBuildingId)
+      .forEach(room => {
         const option = document.createElement('option');
-        option.value = roomName;
-        option.textContent = `${roomName} (${building.name || building.id})`;
+        option.value = room.name;
+        option.textContent = room.name;
         select.appendChild(option);
       });
-    });
 
     // Restore selection
     select.value = currentValue;
-    if (select.dataset.building) {
-      select.dataset.building = currentBuilding;
-    }
   }
 
   // Load kategori options into the inventory form

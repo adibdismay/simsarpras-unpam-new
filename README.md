@@ -10,9 +10,9 @@ dengan data simulasi yang disimpan di `localStorage` peramban (tanpa backend/ser
 | --- | --- | --- |
 | Login | `login.html` | Halaman masuk demo (maskot robot + validasi) |
 | Dashboard | `layout.html` | Ringkasan statistik dan grafik kondisi (Chart.js) |
-| Data Inventaris | `data-master.html` | Tabel, pencarian, filter, tambah/edit/hapus (CRUD) |
+| Data Inventaris | `data-master.html` | Tabel, pencarian, filter, pagination, tambah/edit/hapus (CRUD) |
 | Form Inventaris | `form-inventaris.html` | Formulir tambah/edit data inventaris |
-| Laporan | `laporan.html` | Rekap seluruh inventaris + tombol cetak |
+| Laporan | `laporan.html` | Rekap inventaris dengan filter pencarian/kategori/gedung/kondisi/status + tombol cetak |
 
 ## Akun Demo
 
@@ -70,9 +70,9 @@ hapus) tersimpan di peramban yang sama.
 
 1. Buka halaman login dan masuk dengan akun demo `admin` / `Demo123!`.
 2. Dashboard menampilkan ringkasan dan grafik kondisi.
-3. Masuk ke Data Inventaris, gunakan pencarian/filter, lalu tambah data via **+ Tambah Inventaris**.
+3. Masuk ke Data Inventaris, gunakan pencarian/filter dan pagination, lalu tambah data via **+ Tambah Inventaris**.
 4. Edit atau hapus data dari kolom Aksi pada tabel.
-5. Buka Laporan untuk melihat rekap dan mencetak.
+5. Buka Laporan untuk memfilter rekap inventaris dan mencetak hasilnya.
 
 ## Dokumentasi
 

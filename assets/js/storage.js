@@ -21,6 +21,7 @@
     BUILDING: 'gedung',
     ROOM: 'ruangan',
     CATEGORY: 'kategori',
+    LABORATORY: 'laboratorium',
     MAINTENANCE: 'pemeliharaan',
     USER: 'pengguna',
     KONDISI_INVEN: 'kondisi_inventaris'
@@ -64,13 +65,13 @@
       { id: 'lab-labm', buildingId: 'gedung-lab', name: 'Lab Multimedia', code: 'LAB-104', jenis: 'lab-multimedia', capacity: 20, fasilitas: ['speaker', 'klima'] }
     ],
     maintenance: [
-      { id: 'pemeliharaan-001', inventarisId: 'inv-001', tanggal: '2026-11-01', jenis: 'preventif', deskripsi: 'Pembersihan rutin filter udara', biaya: null, status: 'selesai' }
+      { id: 'pemeliharaan-001', inventarisId: 1, tanggal: '2026-11-01', jenis: 'preventif', deskripsi: 'Pembersihan rutin filter udara', biaya: null, status: 'selesai' }
     ],
     users: [
       { id: 'user-admin', nama: 'Admin SIMSARPRAS', username: 'admin', role: 'admin', status: 'aktif', buildingId: 'gedung-a', hakAkses: 'gestor++,master_crud' }
     ],
     kondisiInventaris: [
-      { id: 'kondisi-001', inventarisId: 'inv-001', kondisi: 'baik', deskripsi: 'Kondisi baik', action: 'Referensi' }
+      { id: 'kondisi-001', inventarisId: 1, kondisi: 'baik', deskripsi: 'Kondisi baik', action: 'Referensi' }
     ]
   };
 
@@ -89,6 +90,8 @@
       this.key = STORAGE_KEYS.ROOMS;
     } else if (this.entityType === Entities.CATEGORY) {
       this.key = STORAGE_KEYS.CATEGORIES;
+    } else if (this.entityType === Entities.LABORATORY) {
+      this.key = 'simsarpras.laboratories.v1';
     } else if (this.entityType === Entities.MAINTENANCE) {
       this.key = 'simsarpras.maintenance.v1';
     } else if (this.entityType === Entities.USER) {
@@ -121,7 +124,9 @@
 
   Storage.prototype.getAll = function() {
     const data = this._getStorage();
-    return data && Array.isArray(data) ? data : (this.defaultValue || []);
+    return data && Array.isArray(data)
+      ? data
+      : (this.defaultValue || []).map(item => ({ ...item }));
   };
 
   Storage.prototype.getById = function(id) {
@@ -131,22 +136,15 @@
 
   Storage.prototype.add = function(data) {
     const all = this.getAll();
-    const newItem = {
-      id: data.id,
-      buildingId: data.buildingId || null,
-      name: data.name || '',
-      type: data.type || '',
-      capacity: data.capacity || null,
-      deskripsi: data.deskripsi || '',
-      action: data.action || null,
-      tanggal: data.tanggal || null,
-      inventarisId: data.inventarisId || null,
-      kondisi: data.kondisi || 'baik',
-      status: data.status || 'belum',
-      biaya: data.biaya || null,
-      createdAt: new Date().toISOString(),
-      updatedAt: new Date().toISOString()
-    };
+    if (!data || typeof data.id !== 'string' || !data.id.trim()) {
+      return { success: false, errors: ['Kode wajib diisi'] };
+    }
+
+    const duplicate = this.validateDuplicate(data, this.entityType);
+    if (!duplicate.success) return duplicate;
+
+    const now = new Date().toISOString();
+    const newItem = { ...data, id: data.id.trim(), createdAt: now, updatedAt: now };
     
     all.push(newItem);
     if (!this._setStorage(all)) {
@@ -163,14 +161,18 @@
       return { success: false, errors: ['Data tidak ditemukan'] };
     }
     
-    all[index] = {
+    const updated = {
       ...all[index],
       ...data,
+      id,
       updatedAt: new Date().toISOString()
     };
+
+    const duplicate = this.validateDuplicate(updated, this.entityType, id);
+    if (!duplicate.success) return duplicate;
+    all[index] = updated;
     
     if (!this._setStorage(all)) {
-      all[index] = all[index] || {};
       return { success: false, errors: ['Gagal menyimpan data'] };
     }
     return { success: true };
@@ -189,29 +191,39 @@
     return { success: true };
   };
 
-  Storage.prototype.canDelete = function(id, recordType) {
+  Storage.prototype.canDelete = function(id) {
     const all = this.getAll();
     const item = all.find(i => i.id === id);
     if (!item) return { success: true };
-    
-    // Check if any inventory item references this
+
+    const normalize = value => String(value || '').trim().toLowerCase();
     const inventory = typeof InventoryStore !== 'undefined' ? InventoryStore.getAll() : [];
-    if (Array.isArray(inventory)) {
-      const refs = inventory.filter(inv => inv.ruangan === id || inv.ruanganId === id);
-      if (refs.length > 0) {
-        return { success: false, message: 'Data ini masih digunakan oleh ' + refs.length + ' item inventaris' };
+    const rooms = MasterStore.ROOM.getAll();
+    const usesInventoryField = (field, value) => inventory.filter(inv =>
+      normalize(inv[field]) === normalize(value)
+    );
+
+    if (this.entityType === Entities.BUILDING) {
+      const hasRooms = rooms.some(room => room.buildingId === id);
+      const hasInventory = usesInventoryField('gedung', item.name).length > 0
+        || usesInventoryField('gedung', id).length > 0;
+      if (hasRooms || hasInventory) {
+        return { success: false, message: 'Gedung masih digunakan oleh data ruangan atau inventaris' };
+      }
+    } else if (this.entityType === Entities.ROOM || this.entityType === Entities.LABORATORY) {
+      const hasInventory = usesInventoryField('ruangan', item.name).length > 0
+        || usesInventoryField('ruangan', id).length > 0;
+      if (hasInventory) {
+        return { success: false, message: 'Data ini masih digunakan oleh inventaris' };
+      }
+    } else if (this.entityType === Entities.CATEGORY) {
+      const hasInventory = usesInventoryField('kategori', item.name).length > 0
+        || usesInventoryField('kategori', id).length > 0;
+      if (hasInventory) {
+        return { success: false, message: 'Kategori masih digunakan oleh inventaris' };
       }
     }
-    
-    // Check if any maintenance item references this
-    const maintenance = MasterStore.getMaintenance ? MasterStore.getMaintenance() : [];
-    if (Array.isArray(maintenance)) {
-      const refs = maintenance.filter(m => m.inventarisId === id);
-      if (refs.length > 0) {
-        return { success: false, message: 'Data ini masih digunakan oleh ' + refs.length + ' catatan pemeliharaan' };
-      }
-    }
-    
+
     return { success: true };
   };
 
@@ -277,6 +289,8 @@
     deleteLaboratory: (id) => {
       const laboratory = MasterStore.LABORATORY.getById(id);
       if (!laboratory) return { success: false, errors: ['Laboratorium tidak ditemukan'] };
+      const deleteCheck = MasterStore.LABORATORY.canDelete(id);
+      if (!deleteCheck.success) return { success: false, errors: [deleteCheck.message] };
       return MasterStore.LABORATORY.remove(id);
     },
 
@@ -314,6 +328,8 @@
     deletePerpustakaan: (id) => {
       const library = MasterStore.ROOM.getById(id);
       if (!library) return { success: false, errors: ['Perpustakaan tidak ditemukan'] };
+      const deleteCheck = MasterStore.ROOM.canDelete(id);
+      if (!deleteCheck.success) return { success: false, errors: [deleteCheck.message] };
       return MasterStore.ROOM.remove(id);
     },
 
@@ -351,13 +367,18 @@
     },
 
     // Inventory items
-    getInventoryItemById: id => InventoryStore.getById(id),
+    getInventoryItemById: id => {
+      const legacyId = /^inv-(\d+)$/i.exec(String(id));
+      const numericId = Number(legacyId ? legacyId[1] : id);
+      return Number.isSafeInteger(numericId) ? InventoryStore.getById(numericId) : null;
+    },
 
     // List all entities
     getAll: () => ({
       buildings: MasterStore.BUILDING.getAll(),
       rooms: MasterStore.ROOM.getAll(),
       categories: MasterStore.CATEGORY.getAll(),
+      laboratories: MasterStore.LABORATORY.getAll(),
       maintenance: MasterStore._maintenance.getAll(),
       users: MasterStore._users.getAll(),
       kondisiInventaris: MasterStore._kondisiInventaris.getAll()
